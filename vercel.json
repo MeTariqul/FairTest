@@ -1,5 +1,5 @@
 {
-  "framework": "vite",
+  "framework": "other",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "devCommand": "npm run dev",
@@ -20,7 +20,8 @@
     { "source": "/student", "destination": "/pages/portals/student.html" },
     { "source": "/student/exams", "destination": "/pages/portals/student.html" },
     { "source": "/404", "destination": "/pages/system/404.html" },
-    { "source": "/offline", "destination": "/pages/system/offline.html" }
+    { "source": "/offline", "destination": "/pages/system/offline.html" },
+    { "source": "/api/(.*)", "destination": "/api/$1" }
   ],
   "headers": [
     {
