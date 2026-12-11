@@ -34,7 +34,7 @@
     }
   ],
   "functions": {
-    "api/**/*.ts": {
+    "api/**/*.js": {
       "runtime": "nodejs20.x",
       "maxDuration": 30
     }
