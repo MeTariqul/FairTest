@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Connection Recovery — FairTest</title>
+    <meta name="description" content="Network reconnection probe and exam session recovery guidance for FairTest." />
+    <meta name="darkreader-lock" />
+    <meta name="grammarly" content="false" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/pages.css" />
+  </head>
+  <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false">
+    <header class="ft-header">
+      <div class="ft-container ft-header-inner">
+        <a href="/" class="ft-brand" aria-label="FairTest Home">
+          <span class="ft-brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="ft-brand-title" data-portal-title>FairTest</span>
+        </a>
+        <div class="ft-header-actions">
+          <a href="/login" class="ft-btn ft-btn-primary" data-portal-cta><span data-portal-cta-label>Open Exam Portal</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main class="ft-center-main">
+      <div class="ft-card ft-card-dialog">
+        <div>
+          <p class="ft-kicker">Connection Recovery</p>
+          <h1 class="ft-h2">Checking server connectivity</h1>
+          <p class="ft-body-copy-sm">
+            Your saved answers and start timestamp stay stored in the database while offline.
+          </p>
+        </div>
+
+        <div id="offline-probe-status" class="ft-callout">Probing /api/health...</div>
+
+        <div class="ft-btn-group">
+          <button type="button" id="offline-retry-btn" class="ft-btn ft-btn-secondary">Check Connection Now</button>
+          <a id="offline-resume-btn" href="/student/exams" class="ft-btn ft-btn-primary ft-hidden" data-portal-cta>
+            <span data-portal-cta-label>Resume Exam Portal</span>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/offline.js"></script>
+  </body>
+</html>

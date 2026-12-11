@@ -1,0 +1,6 @@
+{
+  "name": "FairTest — Virtual Exam & Integrity System",
+  "description": "A virtual examination platform with server-verified timing, randomized MCQ delivery, and built-in anti-cheat reporting for admins, teachers, and students.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

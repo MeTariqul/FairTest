@@ -1,0 +1,160 @@
+:root {
+  --ft-bg: #f8fafc;
+  --ft-surface: #ffffff;
+  --ft-surface-muted: #f8fafc;
+  --ft-border: #e2e8f0;
+  --ft-border-strong: #cbd5e1;
+  --ft-text: #0f172a;
+  --ft-text-secondary: #475569;
+  --ft-text-muted: #64748b;
+  --ft-accent: #1d4ed8;
+  --ft-accent-hover: #1e40af;
+  --ft-accent-soft: #eff6ff;
+  --ft-accent-border: #bfdbfe;
+  --ft-accent-ink: #1e40af;
+  --ft-ok: #047857;
+  --ft-ok-soft: #ecfdf5;
+  --ft-ok-border: #a7f3d0;
+  --ft-warn: #b45309;
+  --ft-warn-soft: #fffbeb;
+  --ft-warn-border: #fde68a;
+  --ft-danger: #b91c1c;
+  --ft-danger-soft: #fef2f2;
+  --ft-danger-border: #fecaca;
+  --ft-font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ft-font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ft-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html[data-accent="indigo"] {
+  --ft-accent: #4338ca;
+  --ft-accent-hover: #3730a3;
+  --ft-accent-soft: #eef2ff;
+  --ft-accent-border: #c7d2fe;
+  --ft-accent-ink: #3730a3;
+}
+
+html[data-accent="emerald"] {
+  --ft-accent: #047857;
+  --ft-accent-hover: #065f46;
+  --ft-accent-soft: #ecfdf5;
+  --ft-accent-border: #a7f3d0;
+  --ft-accent-ink: #065f46;
+}
+
+html[data-accent="slate"] {
+  --ft-accent: #0f172a;
+  --ft-accent-hover: #1e293b;
+  --ft-accent-soft: #f1f5f9;
+  --ft-accent-border: #cbd5e1;
+  --ft-accent-ink: #0f172a;
+}
+
+html[data-font-scale="comfortable"] {
+  font-size: 16.75px;
+}
+
+html[data-font-scale="large"] {
+  font-size: 17.75px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ft-bg);
+  color: var(--ft-text);
+  font-family: var(--ft-font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+h1, h2, h3, h4, .ft-display {
+  font-family: var(--ft-font-display);
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button, a, select, input, textarea {
+  touch-action: manipulation;
+  font-family: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-mono {
+  font-family: var(--ft-font-mono);
+}
+
+.ft-mono-sm {
+  font-size: 0.75rem;
+}
+
+.ft-text-muted {
+  color: var(--ft-text-muted);
+}
+
+.ft-capitalize {
+  text-transform: capitalize;
+}
+
+.ft-inline-underline {
+  text-decoration: underline;
+}
+
+.ft-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ft-hidden {
+  display: none !important;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

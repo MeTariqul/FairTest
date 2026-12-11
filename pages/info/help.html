@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Help &amp; Quick-Start Guides — FairTest</title>
+    <meta name="description" content="Role-based quick-start guides, exam troubleshooting, and searchable FAQ for FairTest." />
+    <meta name="darkreader-lock" />
+    <meta name="grammarly" content="false" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/pages.css" />
+  </head>
+  <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false">
+    <header class="ft-header">
+      <div class="ft-container ft-header-inner">
+        <a href="/" class="ft-brand" aria-label="FairTest Home">
+          <span class="ft-brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="ft-brand-title" data-portal-title>FairTest</span>
+        </a>
+        <nav class="ft-nav" aria-label="Primary navigation">
+          <a href="/overview.html">Overview</a>
+          <a href="/proctoring-rules.html">Anti-Cheat</a>
+          <a href="/comparison.html">Compare</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/system-status.html">Status</a>
+          <a href="/help.html" aria-current="page">Help</a>
+        </nav>
+        <div class="ft-header-actions">
+          <a href="/register" class="ft-link-quiet" data-register-link>Register</a>
+          <a href="/login" class="ft-btn ft-btn-primary" data-portal-cta><span data-portal-cta-label>Open Exam Portal</span></a>
+          <button type="button" class="ft-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" data-mobile-menu-btn>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="ft-mobile-drawer" data-mobile-menu data-open="false">
+        <nav aria-label="Mobile navigation">
+          <a href="/overview.html">Overview</a>
+          <a href="/proctoring-rules.html">Anti-Cheat Rules</a>
+          <a href="/comparison.html">Tool Comparison</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/system-status.html">System Status</a>
+          <a href="/help.html" aria-current="page">Help &amp; Guides</a>
+          <a href="/register" data-register-link>Create Account</a>
+          <a href="/login" class="ft-hidden" data-portal-cta data-dashboard-only><span data-portal-cta-label>Dashboard</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <div role="status" class="ft-banner ft-hidden" data-announcement-banner></div>
+
+    <main>
+      <section class="ft-hero-section">
+        <div class="ft-container">
+          <p class="ft-kicker">Documentation &amp; Troubleshooting</p>
+          <h1 class="ft-page-title">Help center &amp; role quick-start guides</h1>
+          <p class="ft-lead">
+            Step-by-step instructions for Students, Teachers, and Administrators, plus answers to
+            common browser, camera, and session questions.
+          </p>
+        </div>
+      </section>
+
+      <section class="ft-section">
+        <div class="ft-container ft-stack-xl">
+          <div>
+            <div class="ft-section-head ft-section-head-split ft-section-head-compact">
+              <h2 class="ft-h2">Role Quick-Start</h2>
+              <div class="ft-tabs" role="tablist" aria-label="Select role guide">
+                <button type="button" class="ft-tab" role="tab" aria-selected="true" data-help-role="student">Student</button>
+                <button type="button" class="ft-tab" role="tab" aria-selected="false" data-help-role="teacher">Teacher</button>
+                <button type="button" class="ft-tab" role="tab" aria-selected="false" data-help-role="admin">Admin</button>
+              </div>
+            </div>
+
+            <div class="ft-card" data-help-panel="student">
+              <h3 class="ft-card-title-base">Student Exam Checklist</h3>
+              <ol class="ft-ordered-list">
+                <li>Create your student account in seconds (face registration is optional at sign-up and mandatory before starting any camera-enabled exam).</li>
+                <li>Join your class using the Class Join Code inside <a href="/student/classes" class="ft-inline-underline">My Classes</a> after signing in.</li>
+                <li>Close extra tabs and browser extensions before entering fullscreen exam mode.</li>
+                <li>Customize your exam reading text size, high-contrast timer, and study goal under Profile Settings.</li>
+              </ol>
+            </div>
+
+            <div class="ft-card ft-hidden" data-help-panel="teacher">
+              <h3 class="ft-card-title-base">Teacher Authoring &amp; Review Workflow</h3>
+              <ol class="ft-ordered-list">
+                <li>Create a class cohort and share its Class ID &amp; Join Code with students.</li>
+                <li>Save your preferred duration, passing %, detectors, weights, and risk thresholds as a reusable authoring preset.</li>
+                <li>Inspect flagged Cheat Reports, manually adjust short-answer grades, and publish results when ready.</li>
+                <li>Send announcements or retake notices directly to enrolled students from the Mail Center.</li>
+              </ol>
+            </div>
+
+            <div class="ft-card ft-hidden" data-help-panel="admin">
+              <h3 class="ft-card-title-base">Administrator Operations</h3>
+              <ol class="ft-ordered-list">
+                <li>Approve pending teacher accounts, manage user roles, and release locked student sessions if a browser crashed.</li>
+                <li>Configure portal branding, notice banners, accent themes, duration caps, and I/O lockdown defaults in Server Management.</li>
+                <li>Copy and run updated SQL migrations in Supabase when deploying new policy columns.</li>
+                <li>Review the chronological Audit Log for security-sensitive actions across the institution.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div>
+            <div class="ft-section-head ft-section-head-split ft-section-head-compact">
+              <h2 class="ft-h2">Frequently Asked Questions</h2>
+              <div class="ft-search-box">
+                <label for="help-faq-search" class="ft-sr-only">Search FAQs</label>
+                <input id="help-faq-search" type="search" placeholder="Filter questions..." class="ft-input" />
+              </div>
+            </div>
+
+            <div class="ft-faq-list">
+              <div class="ft-faq-item">
+                <button type="button" class="ft-faq-btn" aria-expanded="true">
+                  <span>What happens if my browser refreshes or loses internet during an exam?</span>
+                  <span aria-hidden="true">+</span>
+                </button>
+                <div class="ft-faq-body">
+                  Your exam start time and saved answers persist on the server. When you reopen the
+                  session, the timer resumes with the exact remaining duration. Visit <a href="/offline.html" class="ft-inline-underline">Connection Recovery</a> if your network drops.
+                </div>
+              </div>
+
+              <div class="ft-faq-item">
+                <button type="button" class="ft-faq-btn" aria-expanded="false">
+                  <span>Why did login say an active session already exists?</span>
+                  <span aria-hidden="true">+</span>
+                </button>
+                <div class="ft-faq-body ft-hidden">
+                  Student accounts enforce one active session at a time to prevent concurrent logins.
+                  Use the "Take Over Existing Session" prompt on the Sign In screen or ask an
+                  administrator to release the lock.
+                </div>
+              </div>
+
+              <div class="ft-faq-item">
+                <button type="button" class="ft-faq-btn" aria-expanded="false">
+                  <span>Why are browser extensions and external network requests blocked?</span>
+                  <span aria-hidden="true">+</span>
+                </button>
+                <div class="ft-faq-body ft-hidden">
+                  To preserve exam fairness, FairTest blocks extension DOM overlays across the portal
+                  and applies browser-level restrictions to page-initiated network and device APIs
+                  during active attempts. These controls do not govern operating-system activity or
+                  traffic from outside the FairTest tab.
+                </div>
+              </div>
+            </div>
+            <p id="help-faq-empty" class="ft-callout ft-hidden ft-mt-4">
+              No FAQ entries matched your search query.
+            </p>
+          </div>
+
+          <div class="ft-card-muted ft-hidden" data-support-email-wrap>
+            <h2 class="ft-card-title-base">Institutional Support</h2>
+            <p class="ft-support-note">
+              Need help from your department exam coordinator? Contact
+              <a href="mailto:" data-support-email-link class="ft-support-accent-link"></a>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ft-footer">
+      <div class="ft-container ft-footer-inner">
+        <div class="ft-footer-meta">
+          <strong class="ft-footer-brand" data-portal-title>FairTest</strong>
+          <span aria-hidden="true">·</span>
+          <span>Help &amp; Quick-Start Guides</span>
+        </div>
+        <div class="ft-footer-links">
+          <a href="/">Home</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/proctoring-rules.html">Proctoring Rules</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/system-status.html">System Status</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/help.js"></script>
+  </body>
+</html>

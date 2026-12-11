@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Overview &amp; User Workflows — FairTest</title>
+    <meta
+      name="description"
+      content="Problem motivation, verifiable exam evidence, and dedicated portal workflows for Students, Teachers, and Administrators."
+    />
+    <meta name="darkreader-lock" />
+    <meta name="grammarly" content="false" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/pages.css" />
+  </head>
+  <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false">
+    <header class="ft-header">
+      <div class="ft-container ft-header-inner">
+        <a href="/" class="ft-brand" aria-label="FairTest Home">
+          <span class="ft-brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="ft-brand-title" data-portal-title>FairTest</span>
+        </a>
+        <nav class="ft-nav" aria-label="Primary navigation">
+          <a href="/overview.html" aria-current="page">Overview</a>
+          <a href="/proctoring-rules.html">Anti-Cheat</a>
+          <a href="/comparison.html">Compare</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/system-status.html">Status</a>
+          <a href="/help.html">Help</a>
+        </nav>
+        <div class="ft-header-actions">
+          <a href="/register" class="ft-link-quiet" data-register-link>Register</a>
+          <a href="/login" class="ft-btn ft-btn-primary" data-portal-cta><span data-portal-cta-label>Open Exam Portal</span></a>
+          <button type="button" class="ft-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" data-mobile-menu-btn>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="ft-mobile-drawer" data-mobile-menu data-open="false">
+        <nav aria-label="Mobile navigation">
+          <a href="/overview.html" aria-current="page">Overview</a>
+          <a href="/proctoring-rules.html">Anti-Cheat Rules</a>
+          <a href="/comparison.html">Tool Comparison</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/system-status.html">System Status</a>
+          <a href="/help.html">Help &amp; Guides</a>
+          <a href="/register" data-register-link>Create Account</a>
+          <a href="/login" class="ft-hidden" data-portal-cta data-dashboard-only><span data-portal-cta-label>Dashboard</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <div role="status" class="ft-banner ft-hidden" data-announcement-banner></div>
+
+    <main>
+      <section class="ft-hero-section">
+        <div class="ft-container">
+          <p class="ft-kicker">Problem &amp; Motivation</p>
+          <h1 class="ft-page-title">Why online assessments need built-in evidence</h1>
+          <p class="ft-lead">
+            Verifiable browser-based proctoring, server-anchored timers, and dedicated participant
+            portals without invasive desktop software.
+          </p>
+        </div>
+      </section>
+
+      <section class="ft-section">
+        <div class="ft-container">
+          <div class="ft-grid-2 ft-overview-intro">
+            <article class="ft-card">
+              <h2 class="ft-card-title">Where Unsupervised Quizzes Break Down</h2>
+              <p class="ft-card-body-spaced">
+                During unsupervised online quizzes, the same failure modes repeat: students leave
+                the exam tab to look up answers, share static question numbers in group chats when
+                everyone receives the same order, or manipulate client-only timers by refreshing the
+                page. When a teacher suspects misconduct later, basic quiz forms leave no timeline
+                of what happened.
+              </p>
+            </article>
+            <article class="ft-card">
+              <h2 class="ft-card-title">Verifiable Audit Evidence in the Browser</h2>
+              <p class="ft-card-body-spaced">
+                <span data-portal-title>FairTest</span> gives departments verifiable browser-based
+                proctoring and clear audit evidence without invasive desktop software. The system
+                logs browser focus, fullscreen exits, clipboard shortcuts, network I/O blocks, and
+                optional webcam checks with multi-angle face matching.
+              </p>
+            </article>
+          </div>
+
+          <div class="ft-section-head">
+            <div>
+              <p class="ft-kicker">Core User Workflows</p>
+              <h2 class="ft-h2">Separate interfaces for every participant</h2>
+            </div>
+          </div>
+
+          <div class="ft-split-panel">
+            <div class="ft-split-cell">
+              <p class="ft-step-tag tabular-nums">01. Student Portal</p>
+              <h3 class="ft-cell-title">Timed Exam &amp; History</h3>
+              <p class="ft-cell-body">
+                Students view open exam windows, acknowledge monitoring rules before starting,
+                answer shuffled MCQ, True/False, and Short-Answer questions with Flag-for-Review
+                navigation, resume safely on reload, receive notifications when grades publish, and
+                export results to CSV or PDF.
+              </p>
+            </div>
+            <div class="ft-split-cell">
+              <p class="ft-step-tag tabular-nums">02. Teacher Workspace</p>
+              <h3 class="ft-cell-title">Authoring, Analytics &amp; Review</h3>
+              <p class="ft-cell-body">
+                Teachers build and clone exams, curate a reusable Question Bank, hold or publish
+                grades, manually grade short answers, inspect per-question difficulty analytics,
+                and record final integrity rulings backed by violation timelines and snapshots.
+              </p>
+            </div>
+            <div class="ft-split-cell">
+              <p class="ft-step-tag tabular-nums">03. Admin Console</p>
+              <h3 class="ft-cell-title">Roles, Sessions &amp; Audit Log</h3>
+              <p class="ft-cell-body">
+                Administrators oversee account creation, assign Admin, Teacher, or Student roles,
+                revoke locked single-login student sessions, manage institution policy defaults,
+                and inspect a chronological system-wide Audit Log.
+              </p>
+            </div>
+          </div>
+
+          <div class="ft-cta-band">
+            <div class="ft-cta-band-copy">
+              <h3 class="ft-card-title">Explore Safeguards &amp; Platform Comparison</h3>
+              <p class="ft-card-body">
+                Inspect how browser safeguards score risk or compare FairTest against traditional
+                quiz forms, LMS plugins, and commercial proctoring tools.
+              </p>
+            </div>
+            <div class="ft-btn-group">
+              <a href="/proctoring-rules.html" class="ft-btn ft-btn-secondary">Anti-Cheat Safeguards</a>
+              <a href="/comparison.html" class="ft-btn ft-btn-secondary">Tool Comparison</a>
+              <a href="/login" class="ft-btn ft-btn-primary" data-portal-cta><span data-portal-cta-label>Open Exam Portal</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ft-footer">
+      <div class="ft-container ft-footer-inner">
+        <div class="ft-footer-meta">
+          <strong class="ft-footer-brand" data-portal-title>FairTest</strong>
+          <span aria-hidden="true">·</span>
+          <span>Problem Motivation &amp; Role Workflows</span>
+          <span class="ft-hidden" data-support-email-wrap>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:" data-support-email-link class="ft-inline-underline"></a>
+          </span>
+        </div>
+        <div class="ft-footer-links">
+          <a href="/">Home</a>
+          <a href="/proctoring-rules.html">Proctoring Rules</a>
+          <a href="/comparison.html">Comparison</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/system-status.html">System Status</a>
+          <a href="/help.html">Help</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/overview.js"></script>
+  </body>
+</html>

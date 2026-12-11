@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>System Architecture &amp; Role Matrix — FairTest</title>
+    <meta name="description" content="Three-layer FairTest architecture, database isolation, and interactive RBAC permission matrix." />
+    <meta name="darkreader-lock" />
+    <meta name="grammarly" content="false" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/pages.css" />
+  </head>
+  <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false">
+    <header class="ft-header">
+      <div class="ft-container ft-header-inner">
+        <a href="/" class="ft-brand" aria-label="FairTest Home">
+          <span class="ft-brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="ft-brand-title" data-portal-title>FairTest</span>
+        </a>
+        <nav class="ft-nav" aria-label="Primary navigation">
+          <a href="/overview.html">Overview</a>
+          <a href="/proctoring-rules.html">Anti-Cheat</a>
+          <a href="/comparison.html">Compare</a>
+          <a href="/architecture.html" aria-current="page">Architecture</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/system-status.html">Status</a>
+          <a href="/help.html">Help</a>
+        </nav>
+        <div class="ft-header-actions">
+          <a href="/register" class="ft-link-quiet" data-register-link>Register</a>
+          <a href="/login" class="ft-btn ft-btn-primary" data-portal-cta><span data-portal-cta-label>Open Exam Portal</span></a>
+          <button type="button" class="ft-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" data-mobile-menu-btn>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="ft-mobile-drawer" data-mobile-menu data-open="false">
+        <nav aria-label="Mobile navigation">
+          <a href="/overview.html">Overview</a>
+          <a href="/proctoring-rules.html">Anti-Cheat Rules</a>
+          <a href="/comparison.html">Tool Comparison</a>
+          <a href="/architecture.html" aria-current="page">Architecture</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/system-status.html">System Status</a>
+          <a href="/help.html">Help &amp; Guides</a>
+          <a href="/register" data-register-link>Create Account</a>
+          <a href="/login" class="ft-hidden" data-portal-cta data-dashboard-only><span data-portal-cta-label>Dashboard</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <div role="status" class="ft-banner ft-hidden" data-announcement-banner></div>
+
+    <main>
+      <section class="ft-hero-section">
+        <div class="ft-container">
+          <p class="ft-kicker">Technical Blueprint</p>
+          <h1 class="ft-page-title">Three-layer architecture &amp; role permission matrix</h1>
+          <p class="ft-lead">
+            Multi-page web portals backed by Express API verification, Supabase Authentication, and
+            PostgreSQL Row-Level Security.
+          </p>
+        </div>
+      </section>
+
+      <section class="ft-section">
+        <div class="ft-container">
+          <div class="ft-section-head ft-section-head-split">
+            <div>
+              <p class="ft-kicker">Role-Based Access Control</p>
+              <h2 class="ft-h2">Verified permissions across portals</h2>
+            </div>
+            <div class="ft-tabs" role="tablist" aria-label="Filter role capabilities">
+              <button type="button" class="ft-tab" role="tab" aria-selected="true" data-role-filter="all">All Roles</button>
+              <button type="button" class="ft-tab" role="tab" aria-selected="false" data-role-filter="student">Student</button>
+              <button type="button" class="ft-tab" role="tab" aria-selected="false" data-role-filter="teacher">Teacher</button>
+              <button type="button" class="ft-tab" role="tab" aria-selected="false" data-role-filter="admin">Admin</button>
+            </div>
+          </div>
+
+          <div class="ft-table-wrap">
+            <table class="ft-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Dedicated Portal Entry</th>
+                  <th>Core Capabilities</th>
+                  <th>RLS Isolation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-matrix-role="student">
+                  <td class="ft-col-strong">Student</td>
+                  <td class="ft-mono ft-mono-sm">pages/portals/student.html (/student/*)</td>
+                  <td>Join classes, run timed shuffled exams, view study guide, export receipts</td>
+                  <td>Can read only own attempts and enrolled-class published exams</td>
+                </tr>
+                <tr data-matrix-role="teacher">
+                  <td class="ft-col-strong">Teacher</td>
+                  <td class="ft-mono ft-mono-sm">pages/portals/teacher.html (/teacher/*)</td>
+                  <td>Author exams, manage Question Bank, inspect Cheat Reports, grade short answers, send cohort mail</td>
+                  <td>Restricted to owned classes, exams, and enrolled recipients</td>
+                </tr>
+                <tr data-matrix-role="admin">
+                  <td class="ft-col-strong">Administrator</td>
+                  <td class="ft-mono ft-mono-sm">pages/portals/admin.html (/admin/*)</td>
+                  <td>Manage roles &amp; teacher approvals, revoke student sessions, configure institution policy &amp; branding</td>
+                  <td>Protected against self-demotion and deleting last admin account</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="ft-section ft-section-white">
+        <div class="ft-container">
+          <div class="ft-section-head">
+            <div>
+              <p class="ft-kicker">Three-Layer Architecture</p>
+              <h2 class="ft-h2">Multi-page HTML/CSS/JS client, Auth &amp; RLS, and PostgreSQL</h2>
+            </div>
+          </div>
+
+          <div class="ft-split-panel ft-split-panel-muted">
+            <div class="ft-split-cell">
+              <p class="ft-step-tag">Layer 01 · Presentation</p>
+              <h3 class="ft-cell-title">HTML, CSS &amp; JS Portal Pages</h3>
+              <p class="ft-cell-body">
+                Dedicated semantic HTML, CSS, and JavaScript pages for landing, guides, auth, and
+                each role dashboard, paired with browser visibility, fullscreen, I/O lockdown, and
+                webcam hooks.
+              </p>
+            </div>
+            <div class="ft-split-cell">
+              <p class="ft-step-tag">Layer 02 · Security &amp; Auth</p>
+              <h3 class="ft-cell-title">Supabase Auth &amp; Row-Level Security</h3>
+              <p class="ft-cell-body">
+                Authenticated user sessions paired with PostgreSQL Row-Level Security enforcing
+                role permissions, isolated answer keys, per-attempt shuffling, and immutable audit
+                trails.
+              </p>
+            </div>
+            <div class="ft-split-cell">
+              <p class="ft-step-tag">Layer 03 · Persistence</p>
+              <h3 class="ft-cell-title">PostgreSQL &amp; Evidence Store</h3>
+              <p class="ft-cell-body">
+                Relational tables connecting profiles, private 128-D face descriptors, classes,
+                exams, subject-wise question banks, attempts, violations, and flagged snapshots.
+              </p>
+            </div>
+          </div>
+
+          <div class="ft-cta-band">
+            <div class="ft-cta-band-copy">
+              <h3 class="ft-card-title">Privacy Boundaries &amp; Assessment Capabilities</h3>
+              <p class="ft-card-body">
+                Students review active proctoring rules prior to exam start, routine camera frames
+                stay local in the browser, flagged moments purge after
+                <span data-retention-days>30 days</span>, and teachers export CSV or printable PDF
+                reports.
+              </p>
+            </div>
+            <div class="ft-btn-group">
+              <a href="/privacy.html" class="ft-btn ft-btn-secondary">Read Privacy Policy</a>
+              <a href="/login" class="ft-btn ft-btn-primary" data-portal-cta>
+                <span data-portal-cta-label>Open Exam Portal</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ft-footer">
+      <div class="ft-container ft-footer-inner">
+        <div class="ft-footer-meta">
+          <strong class="ft-footer-brand" data-portal-title>FairTest</strong>
+          <span aria-hidden="true">·</span>
+          <span>Architecture &amp; RBAC Matrix</span>
+          <span class="ft-hidden" data-support-email-wrap>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:" data-support-email-link class="ft-inline-underline"></a>
+          </span>
+        </div>
+        <div class="ft-footer-links">
+          <a href="/">Home</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/proctoring-rules.html">Proctoring Rules</a>
+          <a href="/system-status.html">System Status</a>
+          <a href="/help.html">Help</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/architecture.js"></script>
+  </body>
+</html>

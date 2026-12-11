@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Proctoring Rules &amp; Risk Simulator — FairTest</title>
+    <meta name="description" content="Exam integrity rules, network I/O lockdown specifications, and interactive violation risk score simulator." />
+    <meta name="darkreader-lock" />
+    <meta name="grammarly" content="false" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/pages.css" />
+  </head>
+  <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false">
+    <header class="ft-header">
+      <div class="ft-container ft-header-inner">
+        <a href="/" class="ft-brand" aria-label="FairTest Home">
+          <span class="ft-brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="ft-brand-title" data-portal-title>FairTest</span>
+        </a>
+        <nav class="ft-nav" aria-label="Primary navigation">
+          <a href="/overview.html">Overview</a>
+          <a href="/proctoring-rules.html" aria-current="page">Anti-Cheat</a>
+          <a href="/comparison.html">Compare</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/system-status.html">Status</a>
+          <a href="/help.html">Help</a>
+        </nav>
+        <div class="ft-header-actions">
+          <a href="/register" class="ft-link-quiet" data-register-link>Register</a>
+          <a href="/login" class="ft-btn ft-btn-primary" data-portal-cta><span data-portal-cta-label>Open Exam Portal</span></a>
+          <button type="button" class="ft-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" data-mobile-menu-btn>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="ft-mobile-drawer" data-mobile-menu data-open="false">
+        <nav aria-label="Mobile navigation">
+          <a href="/overview.html">Overview</a>
+          <a href="/proctoring-rules.html" aria-current="page">Anti-Cheat Rules</a>
+          <a href="/comparison.html">Tool Comparison</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/system-status.html">System Status</a>
+          <a href="/help.html">Help &amp; Guides</a>
+          <a href="/register" data-register-link>Create Account</a>
+          <a href="/login" class="ft-hidden" data-portal-cta data-dashboard-only><span data-portal-cta-label>Dashboard</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <div role="status" class="ft-banner ft-hidden" data-announcement-banner></div>
+
+    <main>
+      <section class="ft-hero-section">
+        <div class="ft-container">
+          <p class="ft-kicker">Exam Integrity Rules &amp; Live Risk Calculator</p>
+          <h1 class="ft-page-title">Browser monitoring, I/O lockdown &amp; risk scoring</h1>
+          <p class="ft-lead">
+            Understand every automated signal monitored during an exam session and simulate how
+            instructor risk thresholds classify attempts.
+          </p>
+          <div class="ft-grid-2 ft-policy-grid">
+            <div class="ft-callout">
+              <strong class="ft-callout-title">Active Network &amp; I/O Policy</strong>
+              <span id="policy-io-lockdown">Strict Exam I/O &amp; Connection Lockdown Enforced</span>
+            </div>
+            <div class="ft-callout">
+              <strong class="ft-callout-title">Active Session Policy</strong>
+              <span id="policy-single-session">Single Active Session Enforced (409 on Second Login)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ft-section">
+        <div class="ft-container">
+          <div class="ft-grid-2">
+            <form id="risk-simulator-form" class="ft-card ft-sim-form">
+              <div class="ft-sim-header">
+                <h2 class="ft-card-title">Interactive Risk Simulator</h2>
+                <button type="button" id="sim-reset-btn" class="ft-btn ft-btn-secondary ft-btn-sm">Reset</button>
+              </div>
+              <label class="ft-check-row">
+                <span>Tab Switch / Window Blur <span class="ft-mono ft-text-muted">(+3 pts)</span></span>
+                <input type="checkbox" data-weight-key="tab_switch" />
+              </label>
+              <label class="ft-check-row">
+                <span>Exited Fullscreen <span class="ft-mono ft-text-muted">(+3 pts)</span></span>
+                <input type="checkbox" data-weight-key="exit_fullscreen" />
+              </label>
+              <label class="ft-check-row">
+                <span>Copy / Paste / DevTools Shortcut <span class="ft-mono ft-text-muted">(+1 pt)</span></span>
+                <input type="checkbox" data-weight-key="copy_paste" />
+              </label>
+              <label class="ft-check-row">
+                <span>Blocked Network / External I/O <span class="ft-mono ft-text-muted">(+3 pts)</span></span>
+                <input type="checkbox" data-weight-key="network_io" />
+              </label>
+              <label class="ft-check-row">
+                <span>No Face Detected <span class="ft-mono ft-text-muted">(+2 pts)</span></span>
+                <input type="checkbox" data-weight-key="no_face" />
+              </label>
+              <label class="ft-check-row">
+                <span>Multiple Faces Detected <span class="ft-mono ft-text-muted">(+4 pts)</span></span>
+                <input type="checkbox" data-weight-key="multiple_faces" />
+              </label>
+              <label class="ft-check-row">
+                <span>Face Identity Mismatch <span class="ft-mono ft-text-muted">(+4 pts)</span></span>
+                <input type="checkbox" data-weight-key="face_mismatch" />
+              </label>
+              <label class="ft-check-row">
+                <span>Automated Mouse Anomaly <span class="ft-mono ft-text-muted">(+2 pts)</span></span>
+                <input type="checkbox" data-weight-key="mouse_anomaly" />
+              </label>
+            </form>
+
+            <div class="ft-stack-md">
+              <div class="ft-card">
+                <p class="ft-kicker">Calculated Result</p>
+                <div class="ft-sim-score-row">
+                  <span class="ft-sim-score-label">Simulated Score</span>
+                  <strong id="sim-total-score" class="tabular-nums ft-sim-score-value">0 pts</strong>
+                </div>
+                <div id="sim-risk-level" class="ft-callout ft-callout-ok ft-sim-level">Low Risk</div>
+                <p id="sim-risk-note" class="ft-sim-note"></p>
+              </div>
+
+              <div class="ft-card">
+                <h3 class="ft-card-title-md">Custom Classification Thresholds</h3>
+                <p class="ft-card-note">
+                  Instructors configure custom cutoffs per exam or save defaults in their profile.
+                </p>
+                <div class="ft-grid-2 ft-field-grid">
+                  <label class="ft-field-label">
+                    <span>Low Risk Max</span>
+                    <input id="sim-low-max" type="number" min="0" max="50" value="5" class="ft-input tabular-nums" />
+                  </label>
+                  <label class="ft-field-label">
+                    <span>Medium Risk Max</span>
+                    <input id="sim-med-max" type="number" min="1" max="100" value="12" class="ft-input tabular-nums" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ft-section ft-section-white">
+        <div class="ft-container">
+          <div class="ft-section-head">
+            <div>
+              <p class="ft-kicker">Anti-Cheat Design</p>
+              <h2 class="ft-h2">Browser safeguards paired with weighted risk scoring</h2>
+              <p class="ft-sub">
+                Every suspicious event is recorded on the backend with an exact timestamp. Default
+                thresholds classify attempts as 0–5 Low, 6–12 Medium, and 13+ High risk, and
+                teachers can customize weights per exam.
+              </p>
+            </div>
+          </div>
+
+          <div class="ft-table-wrap">
+            <table class="ft-table">
+              <thead>
+                <tr>
+                  <th>Protection Module</th>
+                  <th>Mechanism</th>
+                  <th class="ft-col-right">Default Weight</th>
+                  <th>Enforcement</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="ft-col-strong">Tab Switch &amp; Window Blur</td>
+                  <td>Page Visibility API and window blur listeners detect switching away from the exam tab.</td>
+                  <td class="ft-col-right ft-col-strong">+3 pts</td>
+                  <td>Logged with warning counter</td>
+                </tr>
+                <tr>
+                  <td class="ft-col-strong">Forced Fullscreen Guard</td>
+                  <td>Fullscreen API tracks whenever a student exits fullscreen mode mid-attempt.</td>
+                  <td class="ft-col-right ft-col-strong">+3 pts</td>
+                  <td>Prompts return to fullscreen</td>
+                </tr>
+                <tr>
+                  <td class="ft-col-strong">Clipboard &amp; Shortcut Block</td>
+                  <td>Intercepts copy, cut, paste, right-click context menu, and common DevTools shortcuts.</td>
+                  <td class="ft-col-right ft-col-strong">+1 pt</td>
+                  <td>Blocked &amp; logged on attempt</td>
+                </tr>
+                <tr>
+                  <td class="ft-col-strong">Exam Network &amp; I/O Lockdown</td>
+                  <td>Blocks external fetch, XHR, WebSocket, EventSource, Beacon, and extension hooks during exams.</td>
+                  <td class="ft-col-right ft-col-strong">+3 pts</td>
+                  <td>Connection dropped &amp; logged</td>
+                </tr>
+                <tr>
+                  <td class="ft-col-strong">Privacy-First Webcam Face Check</td>
+                  <td>
+                    Runs face detection locally in the browser; normal frames stay on-device and
+                    flagged moments purge after <span data-retention-days>30 days</span>.
+                  </td>
+                  <td class="ft-col-right ft-col-strong">+2 / +4 pts</td>
+                  <td>+2 no face · +4 multiple / mismatch</td>
+                </tr>
+                <tr>
+                  <td class="ft-col-strong">Single Active Student Session</td>
+                  <td>Checks active database session locks on student login to prevent parallel sign-ins.</td>
+                  <td class="ft-col-right">—</td>
+                  <td>Blocks second login (409)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ft-card-note ft-mt-4">
+            I/O and extension protections are browser-page controls. They can monitor or block
+            supported page APIs and injected page content, but they are not an operating-system
+            firewall and cannot guarantee control of activity outside the FairTest tab.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ft-footer">
+      <div class="ft-container ft-footer-inner">
+        <div class="ft-footer-meta">
+          <strong class="ft-footer-brand" data-portal-title>FairTest</strong>
+          <span aria-hidden="true">·</span>
+          <span>Anti-Cheat &amp; I/O Lockdown Rules</span>
+          <span class="ft-hidden" data-support-email-wrap>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:" data-support-email-link class="ft-inline-underline"></a>
+          </span>
+        </div>
+        <div class="ft-footer-links">
+          <a href="/">Home</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/system-status.html">System Status</a>
+          <a href="/help.html">Help</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/proctoring-rules.js"></script>
+  </body>
+</html>
