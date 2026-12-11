@@ -20,7 +20,6 @@
     "@supabase/supabase-js": "^2.119.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/nodemailer": "^8.0.2",
-    "@vercel/node": "^39.0.1",
     "@vitejs/plugin-react": "^6.1.1",
     "@vladmandic/face-api": "^1.7.15",
     "dotenv": "^17.2.3",
