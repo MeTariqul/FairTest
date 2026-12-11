@@ -13,6 +13,7 @@
     { "source": "/admin", "destination": "/pages/portals/admin.html" },
     { "source": "/teacher", "destination": "/pages/portals/teacher.html" },
     { "source": "/student", "destination": "/pages/portals/student.html" },
+    { "source": "/student/exams", "destination": "/pages/portals/student.html" },
     { "source": "/404", "destination": "/pages/system/404.html" },
     { "source": "/offline", "destination": "/pages/system/offline.html" }
   ],
