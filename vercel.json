@@ -5,6 +5,7 @@
   "devCommand": "npm run dev",
   "installCommand": "npm install",
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/overview.html", "destination": "/pages/info/overview.html" },
     { "source": "/architecture.html", "destination": "/pages/info/architecture.html" },
     { "source": "/comparison.html", "destination": "/pages/info/comparison.html" },
@@ -20,8 +21,7 @@
     { "source": "/student", "destination": "/pages/portals/student.html" },
     { "source": "/student/exams", "destination": "/pages/portals/student.html" },
     { "source": "/404", "destination": "/pages/system/404.html" },
-    { "source": "/offline", "destination": "/pages/system/offline.html" },
-    { "source": "/api/(.*)", "destination": "/api/$1" }
+    { "source": "/offline", "destination": "/pages/system/offline.html" }
   ],
   "headers": [
     {
