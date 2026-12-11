@@ -1,0 +1,29 @@
+{
+  "rewrites": [
+    { "source": "/overview.html", "destination": "/pages/info/overview.html" },
+    { "source": "/architecture.html", "destination": "/pages/info/architecture.html" },
+    { "source": "/comparison.html", "destination": "/pages/info/comparison.html" },
+    { "source": "/help.html", "destination": "/pages/info/help.html" },
+    { "source": "/privacy.html", "destination": "/pages/info/privacy.html" },
+    { "source": "/proctoring-rules.html", "destination": "/pages/info/proctoring-rules.html" },
+    { "source": "/system-status.html", "destination": "/pages/info/system-status.html" },
+    { "source": "/login", "destination": "/pages/auth/login.html" },
+    { "source": "/register", "destination": "/pages/auth/register.html" },
+    { "source": "/admin-setup", "destination": "/pages/auth/admin-setup.html" },
+    { "source": "/admin", "destination": "/pages/portals/admin.html" },
+    { "source": "/teacher", "destination": "/pages/portals/teacher.html" },
+    { "source": "/student", "destination": "/pages/portals/student.html" },
+    { "source": "/404", "destination": "/pages/system/404.html" },
+    { "source": "/offline", "destination": "/pages/system/offline.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" }
+      ]
+    }
+  ]
+}
