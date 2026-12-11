@@ -1,4 +1,5 @@
 {
+  "framework": "vite",
   "rewrites": [
     { "source": "/overview.html", "destination": "/pages/info/overview.html" },
     { "source": "/architecture.html", "destination": "/pages/info/architecture.html" },
