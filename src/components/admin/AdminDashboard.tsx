@@ -177,6 +177,9 @@ export function AdminDashboard({
     try {
       const res = await api.updateUserRole(targetId, role);
       setUsers((prev) => prev.map((u) => (u.id === targetId ? res.user : u)));
+      if (selectedUserProfile?.id === targetId) {
+        setSelectedUserProfile(res.user);
+      }
       setUserActionNotice(`Updated ${res.user.name} role to ${res.user.role}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Role update failed');
@@ -190,6 +193,9 @@ export function AdminDashboard({
     try {
       await api.revokeUserSession(targetId);
       setUsers((prev) => prev.map((u) => (u.id === targetId ? {...u, active_sessions: 0} : u)));
+      if (selectedUserProfile?.id === targetId) {
+        setSelectedUserProfile((prev) => prev ? {...prev, active_sessions: 0} : null);
+      }
       setConfirmAction(null);
     } catch (err) {
       setConfirmError(err instanceof Error ? err.message : 'Failed to revoke session');
@@ -205,6 +211,9 @@ export function AdminDashboard({
     try {
       await api.deleteUser(targetId);
       setUsers((prev) => prev.filter((u) => u.id !== targetId));
+      if (selectedUserProfile?.id === targetId) {
+        setSelectedUserProfile(null);
+      }
       setConfirmAction(null);
     } catch (err) {
       setConfirmError(err instanceof Error ? err.message : 'Failed to delete user');
@@ -222,6 +231,9 @@ export function AdminDashboard({
       setUsers((prev) =>
         prev.map((u) => (u.id === targetUser.id ? {...u, email_confirmed: true} : u)),
       );
+      if (selectedUserProfile?.id === targetUser.id) {
+        setSelectedUserProfile((prev) => prev ? {...prev, email_confirmed: true} : null);
+      }
       setUserActionNotice(`Email verified for ${targetUser.name} (${targetUser.email}). They can now sign in.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to confirm user email');
@@ -237,6 +249,9 @@ export function AdminDashboard({
     try {
       const res = await api.reviewTeacherRequest(targetUser.id, approve);
       setUsers((prev) => prev.map((u) => (u.id === targetUser.id ? res.user : u)));
+      if (selectedUserProfile?.id === targetUser.id) {
+        setSelectedUserProfile(res.user);
+      }
       setUserActionNotice(
         approve
           ? `Approved teacher access for ${targetUser.name} (${targetUser.email}).`
@@ -307,7 +322,9 @@ export function AdminDashboard({
                     ? 'Mouse Behavior AI'
                     : tab === 'audit'
                       ? 'Audit Log'
-                      : 'Profile & Settings';
+                      : tab === 'user_profile'
+                        ? 'User Profile'
+                        : 'Profile & Settings';
 
   return (
     <div className="min-h-dvh bg-slate-50 text-slate-900 flex flex-col lg:flex-row">
@@ -485,7 +502,9 @@ export function AdminDashboard({
                 ? 'Question Editor'
                 : route.kind === 'admin_attempt'
                   ? `Cheat Report #${route.attemptId}`
-                  : breadcrumbLabel}
+                  : route.kind === 'admin_user_profile'
+                    ? `User Profile`
+                    : breadcrumbLabel}
             </span>
           </p>
           <AppLink
@@ -534,208 +553,7 @@ export function AdminDashboard({
                 <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-500">
                   Loading users...
                 </div>
-            ) : tab === 'user_profile' ? (
-            selectedUserProfile ? (
-              <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div>
-                    <h1 className="font-display text-2xl font-bold text-slate-900">
-                      User Profile
-                    </h1>
-                    <p className="text-sm text-slate-600 mt-0.5">
-                      View and manage user account details.
-                    </p>
-                  </div>
-                  <AppLink
-                    to="/admin/users"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    <span>Back to Users</span>
-                  </AppLink>
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-                    <div className="flex items-center gap-4">
-                      <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center text-3xl font-bold text-slate-600">
-                        {selectedUserProfile.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <h2 className="font-display text-xl font-bold text-slate-900">{selectedUserProfile.name}</h2>
-                        <p className="text-slate-600">{selectedUserProfile.email}</p>
-                        <div className="flex items-center gap-3 mt-2">
-                          <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
-                              selectedUserProfile.role === 'admin'
-                                ? 'bg-purple-100 text-purple-800'
-                                : selectedUserProfile.role === 'teacher'
-                                  ? 'bg-blue-100 text-blue-800'
-                                  : 'bg-emerald-100 text-emerald-800'
-                            }`}
-                          >
-                            {selectedUserProfile.role}
-                          </span>
-                          {selectedUserProfile.teacher_approval_status === 'pending' && (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                              Pending Teacher Approval
-                            </span>
-                          )}
-                          {selectedUserProfile.teacher_approval_status === 'rejected' && (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
-                              Teacher Request Rejected
-                            </span>
-                          )}
-                          {selectedUserProfile.email_confirmed === false && (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                              Email Unverified
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <select
-                        aria-label={`Role for ${selectedUserProfile.name}`}
-                        value={selectedUserProfile.role}
-                        disabled={selectedUserProfile.id === user.id || (selectedUserProfile.role === 'admin' && adminCount <= 1)}
-                        onChange={(e) => handleRoleChange(selectedUserProfile.id, e.target.value as UserRole)}
-                        className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 disabled:opacity-60"
-                      >
-                        <option value="student">Student</option>
-                        <option value="teacher">Teacher</option>
-                        <option value="admin">Admin</option>
-                      </select>
-                      {selectedUserProfile.teacher_approval_status === 'pending' && selectedUserProfile.id !== user.id && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={reviewingUserId === selectedUserProfile.id}
-                            onClick={() => void handleReviewTeacherRequest(selectedUserProfile, true)}
-                            className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-emerald-700 hover:underline disabled:opacity-60 whitespace-nowrap"
-                          >
-                            <span>
-                              {reviewingUserId === selectedUserProfile.id ? 'Updating...' : 'Approve Teacher'}
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={reviewingUserId === selectedUserProfile.id}
-                            onClick={() => void handleReviewTeacherRequest(selectedUserProfile, false)}
-                            className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-slate-600 hover:underline disabled:opacity-60 whitespace-nowrap"
-                          >
-                            <span>Reject</span>
-                          </button>
-                        </>
-                      )}
-                      {selectedUserProfile.email_confirmed === false && selectedUserProfile.id !== user.id && (
-                        <button
-                          type="button"
-                          disabled={verifyingUserId === selectedUserProfile.id}
-                          onClick={() => void handleVerifyUserEmail(selectedUserProfile)}
-                          className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-blue-700 hover:underline disabled:opacity-60 whitespace-nowrap"
-                        >
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                          <span>{verifyingUserId === selectedUserProfile.id ? 'Verifying...' : 'Verify Email'}</span>
-                        </button>
-                      )}
-                      {(selectedUserProfile.active_sessions ?? 0) > 0 && selectedUserProfile.id !== user.id && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setConfirmError(null);
-                            setConfirmAction({kind: 'revoke_session', user: selectedUserProfile});
-                          }}
-                          className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-amber-700 hover:underline whitespace-nowrap"
-                        >
-                          <ShieldOff className="h-4 w-4" aria-hidden="true" />
-                          <span>Revoke Session</span>
-                        </button>
-                      )}
-                      {selectedUserProfile.id !== user.id && !(selectedUserProfile.role === 'admin' && adminCount <= 1) && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setConfirmError(null);
-                            setConfirmAction({kind: 'delete_user', user: selectedUserProfile});
-                          }}
-                          aria-label={`Delete user ${selectedUserProfile.name}`}
-                          className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-red-700 hover:underline whitespace-nowrap"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          <span>Delete</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <section className="bg-white border border-slate-200 rounded-xl p-6">
-                      <h3 className="font-semibold text-slate-900 mb-4">Account Details</h3>
-                      <dl className="space-y-4 text-sm">
-                        <div>
-                          <dt className="text-slate-500">User ID</dt>
-                          <dd className="font-mono text-slate-900 break-all">{selectedUserProfile.id}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Department</dt>
-                          <dd className="text-slate-900">{selectedUserProfile.department || '—'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Face Registration</dt>
-                          <dd className="text-slate-900">{selectedUserProfile.face_registered ? 'Registered' : 'Not registered'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Active Sessions</dt>
-                          <dd className="font-mono text-slate-900 tabular-nums">{selectedUserProfile.active_sessions ?? 0}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Created</dt>
-                          <dd className="text-slate-900">{formatDateTime(selectedUserProfile.created_at)}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Last Updated</dt>
-                          <dd className="text-slate-900">{formatDateTime(selectedUserProfile.updated_at)}</dd>
-                        </div>
-                      </dl>
-                    </section>
-
-                    <section className="bg-white border border-slate-200 rounded-xl p-6">
-                      <h3 className="font-semibold text-slate-900 mb-4">Preferences</h3>
-                      <dl className="space-y-4 text-sm">
-                        <div>
-                          <dt className="text-slate-500">Timezone</dt>
-                          <dd className="text-slate-900">{selectedUserProfile.preferences?.timezone || 'UTC'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Time Format</dt>
-                          <dd className="text-slate-900">{selectedUserProfile.preferences?.time_format || '12h'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Font Scale</dt>
-                          <dd className="text-slate-900">{selectedUserProfile.preferences?.font_scale || 'standard'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Reduced Motion</dt>
-                          <dd className="text-slate-900">{selectedUserProfile.preferences?.reduced_motion ? 'Enabled' : 'Disabled'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Compact Tables</dt>
-                          <dd className="text-slate-900">{selectedUserProfile.preferences?.compact_tables ? 'Enabled' : 'Disabled'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500">Accent Color</dt>
-                          <dd className="text-slate-900">{selectedUserProfile.preferences?.accent_color || 'blue'}</dd>
-                        </div>
-                      </dl>
-                    </section>
-                  </div>
-                </div>
               ) : (
-                <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
-                  Loading user profile...
-                </div>
-              )
-            ) : (
                 <>
                   <section
                     aria-label="System summary"
@@ -1080,207 +898,207 @@ export function AdminDashboard({
                   )}
                 </>
               )}
-            </>
-          ) : tab === 'audit' ? (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="font-display text-2xl font-bold text-slate-900">
-                      System Audit Log
-                    </h1>
-                    {chainValid !== null && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                          chainValid ? 'text-emerald-700' : 'text-red-700'
-                        }`}
-                      >
-                        {chainValid ? (
-                          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                        )}
-                        <span>
-                          {chainValid
-                            ? `Hash Chain Verified (${verifiedCount} entries)`
-                            : 'Hash Chain Mismatch Detected'}
-                        </span>
-                      </span>
-                    )}
+            ) : tab === 'user_profile' ? (
+              selectedUserProfile ? (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                      <h1 className="font-display text-2xl font-bold text-slate-900">
+                        User Profile
+                      </h1>
+                      <p className="text-sm text-slate-600 mt-0.5">
+                        View and manage user account details.
+                      </p>
+                    </div>
+                    <AppLink
+                      to="/admin/users"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+                    >
+                      <span>Back to Users</span>
+                    </AppLink>
                   </div>
-                  <p className="text-sm text-slate-600 mt-0.5">
-                    Tamper-evident chronological trail of account governance, exam changes,
-                    evidence access, and integrity rulings.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => void handleExportAuditCsv()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Export CSV</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={loadAuditLogs}
-                    className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    Refresh Log
-                  </button>
-                </div>
-              </div>
 
-              {error && (
-                <div
-                  role="alert"
-                  className="p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800"
-                >
-                  {error}
-                </div>
-              )}
+                  <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                      <div className="flex items-center gap-4">
+                        <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center text-3xl font-bold text-slate-600">
+                          {selectedUserProfile.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <h2 className="font-display text-xl font-bold text-slate-900">{selectedUserProfile.name}</h2>
+                          <p className="text-slate-600">{selectedUserProfile.email}</p>
+                          <div className="flex items-center gap-3 mt-2">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                selectedUserProfile.role === 'admin'
+                                  ? 'bg-purple-100 text-purple-800'
+                                  : selectedUserProfile.role === 'teacher'
+                                    ? 'bg-blue-100 text-blue-800'
+                                    : 'bg-emerald-100 text-emerald-800'
+                              }`}
+                            >
+                              {selectedUserProfile.role}
+                            </span>
+                            {selectedUserProfile.teacher_approval_status === 'pending' && (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                                Pending Teacher Approval
+                              </span>
+                            )}
+                            {selectedUserProfile.teacher_approval_status === 'rejected' && (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                Teacher Request Rejected
+                              </span>
+                            )}
+                            {selectedUserProfile.email_confirmed === false && (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                                Email Unverified
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <select
+                          aria-label={`Role for ${selectedUserProfile.name}`}
+                          value={selectedUserProfile.role}
+                          disabled={selectedUserProfile.id === user.id || (selectedUserProfile.role === 'admin' && adminCount <= 1)}
+                          onChange={(e) => handleRoleChange(selectedUserProfile.id, e.target.value as UserRole)}
+                          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 disabled:opacity-60"
+                        >
+                          <option value="student">Student</option>
+                          <option value="teacher">Teacher</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                        {selectedUserProfile.teacher_approval_status === 'pending' && selectedUserProfile.id !== user.id && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={reviewingUserId === selectedUserProfile.id}
+                              onClick={() => void handleReviewTeacherRequest(selectedUserProfile, true)}
+                              className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-emerald-700 hover:underline disabled:opacity-60 whitespace-nowrap"
+                            >
+                              <span>
+                                {reviewingUserId === selectedUserProfile.id ? 'Updating...' : 'Approve Teacher'}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={reviewingUserId === selectedUserProfile.id}
+                              onClick={() => void handleReviewTeacherRequest(selectedUserProfile, false)}
+                              className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-slate-600 hover:underline disabled:opacity-60 whitespace-nowrap"
+                            >
+                              <span>Reject</span>
+                            </button>
+                          </>
+                        )}
+                        {selectedUserProfile.email_confirmed === false && selectedUserProfile.id !== user.id && (
+                          <button
+                            type="button"
+                            disabled={verifyingUserId === selectedUserProfile.id}
+                            onClick={() => void handleVerifyUserEmail(selectedUserProfile)}
+                            className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-blue-700 hover:underline disabled:opacity-60 whitespace-nowrap"
+                          >
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            <span>{verifyingUserId === selectedUserProfile.id ? 'Verifying...' : 'Verify Email'}</span>
+                          </button>
+                        )}
+                        {(selectedUserProfile.active_sessions ?? 0) > 0 && selectedUserProfile.id !== user.id && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmError(null);
+                              setConfirmAction({kind: 'revoke_session', user: selectedUserProfile});
+                            }}
+                            className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-amber-700 hover:underline whitespace-nowrap"
+                          >
+                            <ShieldOff className="h-4 w-4" aria-hidden="true" />
+                            <span>Revoke Session</span>
+                          </button>
+                        )}
+                        {selectedUserProfile.id !== user.id && !(selectedUserProfile.role === 'admin' && adminCount <= 1) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmError(null);
+                              setConfirmAction({kind: 'delete_user', user: selectedUserProfile});
+                            }}
+                            aria-label={`Delete user ${selectedUserProfile.name}`}
+                            className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-red-700 hover:underline whitespace-nowrap"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="relative w-full sm:w-72">
-                  <Search
-                    className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="search"
-                    aria-label="Filter audit logs"
-                    value={logSearch}
-                    onChange={(e) => setLogSearch(e.target.value)}
-                    placeholder="Filter by actor, action, or detail..."
-                    className="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900"
-                  />
-                </div>
-                <span className="text-xs font-mono text-slate-500 tabular-nums">
-                  {filteredLogs.length} events
-                </span>
-              </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <section className="bg-white border border-slate-200 rounded-xl p-6">
+                        <h3 className="font-semibold text-slate-900 mb-4">Account Details</h3>
+                        <dl className="space-y-4 text-sm">
+                          <div>
+                            <dt className="text-slate-500">User ID</dt>
+                            <dd className="font-mono text-slate-900 break-all">{selectedUserProfile.id}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Department</dt>
+                            <dd className="text-slate-900">{selectedUserProfile.department || '—'}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Face Registration</dt>
+                            <dd className="text-slate-900">{selectedUserProfile.face_registered ? 'Registered' : 'Not registered'}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Active Sessions</dt>
+                            <dd className="font-mono text-slate-900 tabular-nums">{selectedUserProfile.active_sessions ?? 0}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Created</dt>
+                            <dd className="text-slate-900">{formatDateTime(selectedUserProfile.created_at)}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Last Updated</dt>
+                            <dd className="text-slate-900">{formatDateTime(selectedUserProfile.updated_at)}</dd>
+                          </div>
+                        </dl>
+                      </section>
 
-              {loadingLogs ? (
-                <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-500">
-                  Loading audit log...
-                </div>
-              ) : filteredLogs.length === 0 ? (
-                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
-                  No matching audit log events recorded yet.
+                      <section className="bg-white border border-slate-200 rounded-xl p-6">
+                        <h3 className="font-semibold text-slate-900 mb-4">Preferences</h3>
+                        <dl className="space-y-4 text-sm">
+                          <div>
+                            <dt className="text-slate-500">Timezone</dt>
+                            <dd className="text-slate-900">{selectedUserProfile.preferences?.timezone || 'UTC'}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Time Format</dt>
+                            <dd className="text-slate-900">{selectedUserProfile.preferences?.time_format || '12h'}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Font Scale</dt>
+                            <dd className="text-slate-900">{selectedUserProfile.preferences?.font_scale || 'standard'}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Reduced Motion</dt>
+                            <dd className="text-slate-900">{selectedUserProfile.preferences?.reduced_motion ? 'Enabled' : 'Disabled'}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Compact Tables</dt>
+                            <dd className="text-slate-900">{selectedUserProfile.preferences?.compact_tables ? 'Enabled' : 'Disabled'}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-500">Accent Color</dt>
+                            <dd className="text-slate-900">{selectedUserProfile.preferences?.accent_color || 'blue'}</dd>
+                          </div>
+                        </dl>
+                      </section>
+                    </div>
+                  </div>
                 </div>
               ) : (
-                <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-                        <th className="py-3 px-4">Timestamp</th>
-                        <th className="py-3 px-4">Actor</th>
-                        <th className="py-3 px-4">Action</th>
-                        <th className="py-3 px-4">Target</th>
-                        <th className="py-3 px-4">Detail</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 text-sm">
-                      {filteredLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-slate-50">
-                          <td className="py-3 px-4 text-xs font-mono text-slate-500 tabular-nums whitespace-nowrap">
-                            {formatDateTime(log.created_at)}
-                          </td>
-                          <td className="py-3 px-4 text-xs">
-                            <p className="font-medium text-slate-900">{log.actor_name}</p>
-                            <p className="text-slate-500 capitalize">{log.actor_role}</p>
-                          </td>
-                          <td className="py-3 px-4 text-xs font-mono font-semibold text-slate-900 whitespace-nowrap">
-                            {log.action}
-                          </td>
-                          <td className="py-3 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">
-                            {log.target_type}
-                            {log.target_id !== null ? ` #${log.target_id}` : ''}
-                          </td>
-                          <td className="py-3 px-4 text-xs text-slate-600">{log.detail}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
+                  Loading user profile...
                 </div>
-              )}
-            </div>
-          ) : tab === 'server' ? (
-            <AdminServerPanel />
-          ) : tab === 'mail' ? (
-            <MailCenterPanel user={user} />
-          ) : tab === 'mouse_model' ? (
-            <MouseBehaviorModelPanel userRole={user.role} />
-          ) : tab === 'profile' ? (
-            <ProfileSettingsPanel
-              user={user}
-              onUserUpdated={onUserUpdated}
-              serverPolicy={serverPolicy}
-            />
-          ) : (
-            <TeacherWorkspacePanels
-              activeTab={tab as TeacherTab}
-              onSelectTab={(next) => onNavigate(`/admin/${next}`)}
-              routePrefix="/admin"
-              isAdmin
-              currentUserId={user.id}
-              currentUser={user}
-              userPreferences={user.preferences}
-              onUserUpdated={onUserUpdated}
-              routeQuestionExamId={routeQuestionExamId}
-              routeResultExamId={routeResultExamId}
-              routeResultsSubView={routeResultsSubView}
-              routeInspectAttemptId={routeInspectAttemptId}
-              onNavigate={onNavigate}
-              defaultDuration={user.preferences?.default_exam_duration}
-              defaultMaxViolations={user.preferences?.default_max_violations}
-            />
-          )}
-        </main>
-      </div>
-
-      <ConfirmActionDialog
-        open={Boolean(confirmAction)}
-        title={
-          confirmAction?.kind === 'delete_user'
-            ? 'Delete User Account'
-            : 'Revoke Active Session'
-        }
-        itemLabel={confirmAction?.user.name ?? ''}
-        itemMeta={
-          confirmAction ? `${confirmAction.user.email} · ${confirmAction.user.role}` : undefined
-        }
-        description={
-          confirmAction?.kind === 'delete_user'
-            ? 'Permanently deletes this user profile, class enrollments, login credentials, and associated records. To sign in again, they must register a new account.'
-            : 'Immediately signs this user out of their active session. Any ongoing exam session will be disconnected.'
-        }
-        ackLabel={
-          confirmAction?.kind === 'delete_user'
-            ? 'I understand this user account and login access will be permanently deleted'
-            : "I confirm revoking this user's active session"
-        }
-        requiredPhrase={confirmAction?.kind === 'delete_user' ? 'DELETE' : undefined}
-        confirmLabel={
-          confirmAction?.kind === 'delete_user' ? 'Delete Account' : 'Revoke Session'
-        }
-        tone={confirmAction?.kind === 'delete_user' ? 'danger' : 'warning'}
-        busy={confirmBusy}
-        error={confirmError}
-        onCancel={() => {
-          setConfirmAction(null);
-          setConfirmError(null);
-        }}
-        onConfirm={async () => {
-          if (!confirmAction) return;
-          if (confirmAction.kind === 'delete_user') {
-            await handleDeleteUser(confirmAction.user.id);
-          } else {
-            await handleRevokeSession(confirmAction.user.id);
-          }
-        }}
-      />
-    </div>
-  );
-}
+              )
+            ) : (
+              <>

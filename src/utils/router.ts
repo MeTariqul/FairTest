@@ -222,7 +222,6 @@ export function parseRoute(pathname: string): AppRoute {
       const userId = parseResourceId(third);
       if (userId !== null) return {kind: 'admin_user_profile', userId};
     }
-    }
     if (parts.length === 2 && second === 'classes') return {kind: 'admin_classes'};
     if (parts.length === 2 && second === 'exams') return {kind: 'admin_exams'};
     if (parts.length === 4 && second === 'exams' && fourth === 'questions') {
