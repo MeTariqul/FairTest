@@ -404,7 +404,7 @@ test('multipage router parses paths, enforces role access, and builds canonical 
     buildRoutePath({kind: 'teacher_results', examId: 'ex_5', subView: 'analytics'}),
     '/teacher/results/ex_5/analytics',
   );
-  assert.match(resolvePageTitle(parseRoute('/login')), /Sign In/);
+  assert.match(resolvePageTitle(parseRoute('/login')), /Log In/);
   assert.match(resolvePageTitle(parseRoute('/join')), /Page Not Found/);
   assert.match(resolvePageTitle(parseRoute('/teacher/bank')), /Question Bank/);
 });

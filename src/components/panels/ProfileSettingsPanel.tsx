@@ -1423,7 +1423,7 @@ export function ProfileSettingsPanel({
               onClick={handleLogoutOtherSessions}
               className="w-full min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-60 transition-colors"
             >
-              {revokingSessions ? 'Signing Out Others...' : 'Sign Out Other Active Sessions'}
+              {revokingSessions ? 'Logging Out Others...' : 'Logout Other Sessions'}
             </button>
           </section>
 

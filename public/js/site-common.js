@@ -133,8 +133,60 @@ export function resolveDashboardTargetPath(sessionHint) {
   return '/student/exams';
 }
 
-export function resolveDashboardButtonLabel() {
+export const LOGIN_LABEL = 'Log In';
+export const LOGOUT_LABEL = 'Logout';
+export const REGISTER_LABEL = 'Register';
+
+export function resolveDashboardButtonLabel(sessionHint) {
+  if (sessionHint?.role === 'admin') return 'Admin Dashboard';
+  if (sessionHint?.role === 'teacher') return 'Teacher Dashboard';
+  if (sessionHint?.role === 'student') return 'Student Dashboard';
   return 'Dashboard';
+}
+
+function bindLogoutButtons() {
+  document.querySelectorAll('[data-logout-btn]').forEach((el) => {
+    if (el.dataset.logoutBound === 'true') return;
+    el.dataset.logoutBound = 'true';
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      signOutFromStaticPage();
+    });
+  });
+}
+
+export function clearStoredSession() {
+  try {
+    const keys = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) keys.push(key);
+    }
+    keys.push('fairtest-auth-token');
+    keys.forEach((key) => window.localStorage.removeItem(key));
+    window.sessionStorage.clear();
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
+
+export function signOutFromStaticPage() {
+  clearStoredSession();
+  // replace() keeps the protected page out of the back-button history entry
+  // the user came from; the React app also re-checks the session on mount.
+  window.location.replace('/');
+}
+
+function applyOptimisticSignedInState() {
+  toggleAuthLinksVisibility(false, false);
+  document.querySelectorAll('[data-portal-cta]').forEach((anchor) => {
+    const labelNode = anchor.querySelector('[data-portal-cta-label]') || anchor;
+    labelNode.textContent = 'Dashboard';
+  });
+  document.querySelectorAll('[data-logout-btn]').forEach((el) => {
+    el.classList.remove('ft-hidden');
+  });
+  bindLogoutButtons();
 }
 
 function applyTitleBranding(portalTitle) {
@@ -235,7 +287,7 @@ function applySessionCtas(sessionHint) {
       : sessionHint.role === 'teacher'
         ? 'Teacher'
         : 'Student';
-  const ctaText = resolveDashboardButtonLabel();
+  const ctaText = resolveDashboardButtonLabel(sessionHint);
   const targetPath = resolveDashboardTargetPath(sessionHint);
 
   document.querySelectorAll('[data-portal-cta]').forEach((anchor) => {
@@ -249,6 +301,11 @@ function applySessionCtas(sessionHint) {
   });
 
   toggleAuthLinksVisibility(false, false);
+
+  document.querySelectorAll('[data-logout-btn]').forEach((el) => {
+    el.classList.remove('ft-hidden');
+  });
+  bindLogoutButtons();
 
   document.querySelectorAll('[data-signed-in-note]').forEach((el) => {
     el.textContent = '';
@@ -265,12 +322,23 @@ export async function bootstrapHtmlPage() {
   installHtmlExtensionGuard();
   setupMobileDrawer();
 
+  // After logout in another tab/page, a bfcache restore must not resurrect
+  // a signed-in header for a protected page.
+  if (typeof window !== 'undefined' && !window.__fairtestPageshowGuard) {
+    window.__fairtestPageshowGuard = true;
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && !readStoredSupabaseAccessToken()) {
+        window.location.reload();
+      }
+    });
+  }
+
   let policy = null;
   let sessionHint = null;
 
   const token = readStoredSupabaseAccessToken();
   if (token) {
-    toggleAuthLinksVisibility(false, false);
+    applyOptimisticSignedInState();
   }
 
   const requests = [
@@ -303,6 +371,15 @@ export async function bootstrapHtmlPage() {
     applySessionCtas(sessionHint);
   } else {
     toggleAuthLinksVisibility(true, policy?.allow_public_registration);
+    document.querySelectorAll('[data-portal-cta]').forEach((anchor) => {
+      const labelNode = anchor.querySelector('[data-portal-cta-label]') || anchor;
+      if (labelNode.textContent.trim() === 'Dashboard') {
+        labelNode.textContent = LOGIN_LABEL;
+      }
+    });
+    document.querySelectorAll('[data-logout-btn]').forEach((el) => {
+      el.classList.add('ft-hidden');
+    });
   }
 
   return {policy, sessionHint};

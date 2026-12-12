@@ -1,6 +1,7 @@
 import {AlertCircle, CheckCircle2, Info, KeyRound, LogIn, Mail, UserPlus} from 'lucide-react';
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {ApiError, api} from '../../api/client';
+import {LOGIN_LABEL, REGISTER_LABEL} from '../../config/labels';
 import {isSupabaseConfigured, supabaseProjectHost} from '../../config/supabase';
 import type {PublicServerPolicy, User} from '../../types/index';
 import {
@@ -417,7 +418,7 @@ export function AuthPortal({
               onClick={() => selectAuthTab(tab === 'register' ? 'login' : 'register')}
               className="min-h-[40px] inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
             >
-              {tab === 'register' ? 'Sign In' : 'Create Account'}
+              {tab === 'register' ? LOGIN_LABEL : REGISTER_LABEL}
             </button>
           </div>
         </div>
@@ -571,7 +572,7 @@ export function AuthPortal({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Sign In
+                  {LOGIN_LABEL}
                 </button>
                 <button
                   type="button"
@@ -584,7 +585,7 @@ export function AuthPortal({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Create Account
+                  {REGISTER_LABEL}
                 </button>
               </div>
             )}
@@ -636,7 +637,7 @@ export function AuthPortal({
                           onClick={() => void handlePasswordLogin(undefined, true)}
                           className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 disabled:opacity-60 transition-colors"
                         >
-                          {submitting ? 'Switching Session...' : 'End Previous Session & Sign In'}
+                          {submitting ? 'Switching Session...' : 'End Previous Session & Log In'}
                         </button>
                       )}
                       {showResendConfirmation && (
@@ -914,14 +915,14 @@ export function AuthPortal({
                     }}
                     className="w-full px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900"
                   >
-                    Back to Sign In
+                    Back to Log In
                   </button>
                 </div>
               ) : (
                 <div className="space-y-5">
                   <div className="space-y-1">
                     <h2 className="font-display text-lg font-bold text-slate-900">
-                      Sign in to FairTest
+                      Log In to FairTest
                     </h2>
                     <p className="text-xs text-slate-500">
                       Students enforce one active browser session at a time.
@@ -982,7 +983,7 @@ export function AuthPortal({
                       className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60 transition-colors"
                     >
                       <LogIn className="h-4 w-4" aria-hidden="true" />
-                      <span>{submitting ? 'Signing In...' : 'Sign In'}</span>
+                      <span>{submitting ? 'Logging In...' : LOGIN_LABEL}</span>
                     </button>
                   </form>
                 </div>
@@ -1008,7 +1009,7 @@ export function AuthPortal({
                     data-testid="registration-closed-banner"
                     className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950"
                   >
-                    New public account registration is currently disabled by an administrator. Sign in
+                    New public account registration is currently disabled by an administrator. Log in
                     with an existing account instead.
                   </div>
                 )}

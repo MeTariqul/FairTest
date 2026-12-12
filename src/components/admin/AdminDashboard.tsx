@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import {useCallback, useEffect, useState} from 'react';
 import {api} from '../../api/client';
+import {LOGOUT_LABEL, formatAuditToken, pluralize} from '../../config/labels';
 import type {AuditLogEntry, Exam, PublicServerPolicy, User, UserRole} from '../../types/index';
 import {formatDateTime} from '../../utils/examLogic';
 import {
@@ -339,7 +340,7 @@ export function AdminDashboard({
               onClick={onLogout}
               className="lg:hidden min-h-[40px] px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
             >
-              Sign Out
+              {LOGOUT_LABEL}
             </button>
           </div>
 
@@ -488,7 +489,7 @@ export function AdminDashboard({
             onClick={onLogout}
             className="w-full px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
           >
-            Sign Out
+            {LOGOUT_LABEL}
           </button>
         </div>
       </aside>
@@ -898,7 +899,8 @@ export function AdminDashboard({
                   )}
                 </>
               )}
-            ) : tab === 'user_profile' ? (
+            </>
+          ) : tab === 'user_profile' ? (
               selectedUserProfile ? (
                 <div className="space-y-6">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -1100,5 +1102,206 @@ export function AdminDashboard({
                   Loading user profile...
                 </div>
               )
-            ) : (
-              <>
+          ) : tab === 'audit' ? (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="font-display text-2xl font-bold text-slate-900">
+                      System Audit Log
+                    </h1>
+                    {chainValid !== null && (
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                          chainValid ? 'text-emerald-700' : 'text-red-700'
+                        }`}
+                      >
+                        {chainValid ? (
+                          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        <span>
+                          {chainValid
+                            ? `Hash Chain Verified (${verifiedCount} entries)`
+                            : 'Hash Chain Mismatch Detected'}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-slate-600 mt-0.5">
+                    Tamper-evident chronological trail of account governance, exam changes,
+                    evidence access, and integrity rulings.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void handleExportAuditCsv()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Export CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={loadAuditLogs}
+                    className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+                  >
+                    Refresh Log
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800"
+                >
+                  {error}
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="relative w-full sm:w-72">
+                  <Search
+                    className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    aria-label="Filter audit logs"
+                    value={logSearch}
+                    onChange={(e) => setLogSearch(e.target.value)}
+                    placeholder="Filter by actor, action, or detail..."
+                    className="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900"
+                  />
+                </div>
+                <span className="text-xs font-mono text-slate-500 tabular-nums">
+                  {filteredLogs.length} {pluralize(filteredLogs.length, 'event')}
+                </span>
+              </div>
+
+              {loadingLogs ? (
+                <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-500">
+                  Loading audit log...
+                </div>
+              ) : filteredLogs.length === 0 ? (
+                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
+                  No matching audit log events recorded yet.
+                </div>
+              ) : (
+                <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+                  <table className="w-full min-w-[720px] text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+                        <th className="py-3 px-4">Timestamp</th>
+                        <th className="py-3 px-4">Actor</th>
+                        <th className="py-3 px-4">Action</th>
+                        <th className="py-3 px-4">Target</th>
+                        <th className="py-3 px-4">Detail</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-sm">
+                      {filteredLogs.map((log) => (
+                        <tr key={log.id} className="hover:bg-slate-50">
+                          <td className="py-3 px-4 text-xs font-mono text-slate-500 tabular-nums whitespace-nowrap">
+                            {formatDateTime(log.created_at)}
+                          </td>
+                          <td className="py-3 px-4 text-xs">
+                            <p className="font-medium text-slate-900">{log.actor_name}</p>
+                            <p className="text-slate-500 capitalize">{log.actor_role}</p>
+                          </td>
+                          <td className="py-3 px-4 text-xs font-mono font-semibold text-slate-900 whitespace-nowrap">
+                            {formatAuditToken(log.action)}
+                          </td>
+                          <td className="py-3 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">
+                            {formatAuditToken(log.target_type)}
+                            {log.target_id !== null ? ` #${log.target_id}` : ''}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-slate-600">{log.detail}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ) : tab === 'server' ? (
+            <AdminServerPanel />
+          ) : tab === 'mail' ? (
+            <MailCenterPanel user={user} />
+          ) : tab === 'mouse_model' ? (
+            <MouseBehaviorModelPanel userRole={user.role} />
+          ) : tab === 'profile' ? (
+            <ProfileSettingsPanel
+              user={user}
+              onUserUpdated={onUserUpdated}
+              serverPolicy={serverPolicy}
+            />
+          ) : (
+            <TeacherWorkspacePanels
+              activeTab={tab as TeacherTab}
+              onSelectTab={(next) => onNavigate(`/admin/${next}`)}
+              routePrefix="/admin"
+              isAdmin
+              currentUserId={user.id}
+              currentUser={user}
+              userPreferences={user.preferences}
+              onUserUpdated={onUserUpdated}
+              routeQuestionExamId={routeQuestionExamId}
+              routeResultExamId={routeResultExamId}
+              routeResultsSubView={routeResultsSubView}
+              routeInspectAttemptId={routeInspectAttemptId}
+              onNavigate={onNavigate}
+              defaultDuration={user.preferences?.default_exam_duration}
+              defaultMaxViolations={user.preferences?.default_max_violations}
+            />
+          )}
+        </main>
+      </div>
+
+      <ConfirmActionDialog
+        open={Boolean(confirmAction)}
+        title={
+          confirmAction?.kind === 'delete_user'
+            ? 'Delete User Account'
+            : 'Revoke Active Session'
+        }
+        itemLabel={confirmAction?.user.name ?? ''}
+        itemMeta={
+          confirmAction ? `${confirmAction.user.email} · ${confirmAction.user.role}` : undefined
+        }
+        description={
+          confirmAction?.kind === 'delete_user'
+            ? 'Permanently deletes this user profile, class enrollments, login credentials, and associated records. To log in again, they must register a new account.'
+            : 'Immediately logs this user out of their active session. Any ongoing exam session will be disconnected.'
+        }
+        ackLabel={
+          confirmAction?.kind === 'delete_user'
+            ? 'I understand this user account and login access will be permanently deleted'
+            : "I confirm revoking this user's active session"
+        }
+        requiredPhrase={confirmAction?.kind === 'delete_user' ? 'DELETE' : undefined}
+        confirmLabel={
+          confirmAction?.kind === 'delete_user' ? 'Delete Account' : 'Revoke Session'
+        }
+        tone={confirmAction?.kind === 'delete_user' ? 'danger' : 'warning'}
+        busy={confirmBusy}
+        error={confirmError}
+        onCancel={() => {
+          setConfirmAction(null);
+          setConfirmError(null);
+        }}
+        onConfirm={async () => {
+          if (!confirmAction) return;
+          if (confirmAction.kind === 'delete_user') {
+            await handleDeleteUser(confirmAction.user.id);
+          } else {
+            await handleRevokeSession(confirmAction.user.id);
+          }
+        }}
+      />
+    </div>
+  );
+}

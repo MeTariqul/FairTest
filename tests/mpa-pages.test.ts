@@ -162,6 +162,9 @@ test('all 15 organized HTML entry pages, modular CSS files, and JS modules exist
 });
 
 test('logged-in session CTA helpers use Dashboard label and role-specific dashboard paths', () => {
+  assert.equal(resolveDashboardButtonLabel({role: 'admin'}), 'Admin Dashboard');
+  assert.equal(resolveDashboardButtonLabel({role: 'teacher'}), 'Teacher Dashboard');
+  assert.equal(resolveDashboardButtonLabel({role: 'student'}), 'Student Dashboard');
   assert.equal(resolveDashboardButtonLabel(), 'Dashboard');
 
   assert.equal(resolveDashboardTargetPath({role: 'admin'}), '/admin/users');

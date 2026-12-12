@@ -106,6 +106,7 @@ export interface User {
   face_registered_at?: string | null;
   face_image_url?: string | null;
   created_at: string;
+  updated_at?: string;
   active_sessions?: number;
   email_confirmed?: boolean | null;
 }

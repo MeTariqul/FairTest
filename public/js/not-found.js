@@ -13,6 +13,6 @@ bootstrapHtmlPage().then(({sessionHint}) => {
   const returnLink = document.getElementById('not-found-return-link');
   if (returnLink && sessionHint?.signed_in) {
     returnLink.setAttribute('href', resolveDashboardTargetPath(sessionHint));
-    returnLink.textContent = resolveDashboardButtonLabel();
+    returnLink.textContent = resolveDashboardButtonLabel(sessionHint);
   }
 });

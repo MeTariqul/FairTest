@@ -287,7 +287,7 @@ export function MailCenterPanel({user}: {user: User}) {
     if (category === 'results_published') {
       setSubject(`Results Published: ${ex.title}`);
       setMessage(
-        `Hello,\n\nResults and detailed answer reviews for "${ex.title}" (${ex.subject}) are now published on FairTest.\n\nPassing threshold: ${ex.passing_percentage}%\nSign in to inspect your verified score and study guide breakdown.`,
+        `Hello,\n\nResults and detailed answer reviews for "${ex.title}" (${ex.subject}) are now published on FairTest.\n\nPassing threshold: ${ex.passing_percentage}%\nLog in to inspect your verified score and study guide breakdown.`,
       );
     } else if (category === 'retake_granted') {
       setSubject(`Exam Retake Unlocked: ${ex.title}`);
@@ -308,10 +308,10 @@ export function MailCenterPanel({user}: {user: User}) {
     if (!cls) return;
     setSubject(`Class Join Details: ${cls.name}`);
     setMessage(
-      `Hello,\n\nYou have been invited to join "${cls.name}" (${cls.subject}${cls.section ? ` · ${cls.section}` : ''}) on FairTest.\n\n• Class ID: ${cls.id}\n• Join Code: ${cls.join_code}\n• Instructor: ${cls.teacher_name}\n\nSign in to your FairTest student account to enroll under My Classes.`,
+      `Hello,\n\nYou have been invited to join "${cls.name}" (${cls.subject}${cls.section ? ` · ${cls.section}` : ''}) on FairTest.\n\n• Class ID: ${cls.id}\n• Join Code: ${cls.join_code}\n• Instructor: ${cls.teacher_name}\n\nLog in to your FairTest student account to enroll under My Classes.`,
     );
     if (typeof window !== 'undefined') {
-      setActionLabel('Sign In to Join Class');
+      setActionLabel('Log In to Join Class');
       setActionUrl(`${window.location.origin}/login`);
     }
   }

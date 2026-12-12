@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import {useCallback, useEffect, useState, type FormEvent} from 'react';
 import {api} from '../../api/client';
+import {LOGOUT_LABEL} from '../../config/labels';
 import type {
   ClassSummary,
   DifficultyLevel,
@@ -3081,7 +3082,7 @@ export function TeacherDashboard({
               onClick={onLogout}
               className="lg:hidden min-h-[40px] px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
             >
-              Sign Out
+              {LOGOUT_LABEL}
             </button>
           </div>
 
@@ -3190,7 +3191,7 @@ export function TeacherDashboard({
             onClick={onLogout}
             className="w-full px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
           >
-            Sign Out
+            {LOGOUT_LABEL}
           </button>
         </div>
       </aside>

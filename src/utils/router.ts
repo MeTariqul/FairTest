@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
+import {LOGIN_LABEL, REGISTER_LABEL} from '../config/labels';
 import type {UserRole} from '../types/index';
 
 export type AppRoute =
@@ -399,9 +400,9 @@ export function resolvePageTitle(route: AppRoute): string {
     case 'home':
       return 'FairTest — Virtual Exam & Integrity System';
     case 'login':
-      return 'Sign In — FairTest';
+      return `${LOGIN_LABEL} — FairTest`;
     case 'register':
-      return 'Create Account — FairTest';
+      return `${REGISTER_LABEL} — FairTest`;
     case 'admin_setup':
       return 'Admin Setup — FairTest';
     case 'student_exams':

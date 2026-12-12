@@ -1313,7 +1313,7 @@ export const api = {
     if (outcome === 'already_exists') {
       throw new ApiError(
         409,
-        `An account for ${cleanEmail} already exists (or is awaiting email confirmation). Sign in with your existing password, resend the confirmation email, or reset your password.`,
+        `An account for ${cleanEmail} already exists (or is awaiting email confirmation). Log in with your existing password, resend the confirmation email, or reset your password.`,
         {
           already_exists: true,
           email: cleanEmail,
@@ -3896,7 +3896,7 @@ export const api = {
       await sendMailBestEffort(sb, {
         to: emailTargets,
         subject: `Results Published: ${examTitle}`.slice(0, 180),
-        message: `Hello,\n\nResults and answer reviews for "${examTitle}" have been published on FairTest.\n\nSign in to inspect your verified score, question feedback, and study guide analytics.`,
+        message: `Hello,\n\nResults and answer reviews for "${examTitle}" have been published on FairTest.\n\nLog in to inspect your verified score, question feedback, and study guide analytics.`,
         category: 'results_published',
         priority: 'normal',
         deliveryMode: 'individual',
@@ -4903,7 +4903,7 @@ export const api = {
         await sendMailBestEffort(sb, {
           to: emailTargets,
           subject: `Integrity Review Updated (${decisionText})`,
-          message: `Hello ${String(a.student_name || 'Student')},\n\nAn instructor updated your exam integrity review to "${decisionText}" with score ${finalScore}/${computed.totalMarks}.${noteLine}\n\nSign in to FairTest to view full details.`,
+          message: `Hello ${String(a.student_name || 'Student')},\n\nAn instructor updated your exam integrity review to "${decisionText}" with score ${finalScore}/${computed.totalMarks}.${noteLine}\n\nLog in to FairTest to view full details.`,
           category: 'integrity_notice',
           priority: payload.review_decision === 'confirmed_violation' ? 'high' : 'normal',
           deliveryMode: 'individual',
@@ -5033,7 +5033,7 @@ export const api = {
           await sendMailBestEffort(sb, {
             to: emailTargets,
             subject: `Retake Enabled: ${examTitle}`.slice(0, 180),
-            message: `Hello ${String(a.student_name || 'Student')},\n\n${currentUser.name} (${currentUser.role}) enabled an exam retake for "${examTitle}".\n\nSign in to FairTest to start your fresh monitored exam attempt.`,
+            message: `Hello ${String(a.student_name || 'Student')},\n\n${currentUser.name} (${currentUser.role}) enabled an exam retake for "${examTitle}".\n\nLog in to FairTest to start your fresh monitored exam attempt.`,
             category: 'retake_granted',
             priority: 'high',
             deliveryMode: 'individual',

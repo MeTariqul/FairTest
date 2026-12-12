@@ -1,6 +1,7 @@
 import {Bell, Download, FileText, GraduationCap, KeyRound, RotateCcw, Search} from 'lucide-react';
 import {useCallback, useEffect, useState, type FormEvent} from 'react';
 import {api} from '../../api/client';
+import {LOGOUT_LABEL} from '../../config/labels';
 import type {
   AppNotification,
   ClassSummary,
@@ -298,7 +299,7 @@ export function StudentDashboard({
               onClick={onLogout}
               className="min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0"
             >
-              Sign Out
+              {LOGOUT_LABEL}
             </button>
           </div>
           <nav
@@ -391,7 +392,7 @@ export function StudentDashboard({
             onClick={onLogout}
             className="min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
           >
-            Sign Out
+            {LOGOUT_LABEL}
           </button>
         </div>
         <nav
