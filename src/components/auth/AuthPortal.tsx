@@ -303,8 +303,14 @@ export function AuthPortal({
     setStatusMsg(null);
     setAuxSubmitting(true);
     try {
-      const res = await api.requestPasswordReset(email);
-      setStatusMsg(res.message);
+      const res = await fetch('/api/auth/password-reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to send reset email');
+      setStatusMsg(data.message || 'If account exists, reset email sent');
       setResetPasswordMode(false);
       setShowPasswordResetOption(false);
       setShowResendConfirmation(false);
