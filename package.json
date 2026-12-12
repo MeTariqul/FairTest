@@ -22,6 +22,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/nodemailer": "^8.0.2",
+    "@vercel/node": "^39.0.1",
     "@vitejs/plugin-react": "^6.1.1",
     "@vladmandic/face-api": "^1.7.15",
     "bcryptjs": "^3.0.3",
