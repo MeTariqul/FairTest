@@ -1176,6 +1176,46 @@ begin
 end;
 $$;
 
+-- Allow admins to send password reset emails via internal SMTP to any user
+create or replace function public.admin_send_password_reset(p_target_user_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+
+  if public.current_user_role() <> 'admin' then
+    raise exception 'Administrator access required';
+  end if;
+
+  if p_target_user_id is null then
+    raise exception 'Target user ID is required';
+  end if;
+
+  -- Get user's email from auth.users
+  declare
+    v_email text;
+    v_reset_link text;
+  begin
+    select email into v_email from auth.users where id = p_target_user_id;
+    if not found or v_email is null then
+      raise exception 'User not found or email missing';
+    end if;
+
+    -- Generate recovery link using Supabase admin API
+    -- This generates a valid one-time recovery link
+    -- Note: This requires the service role key to be available
+    -- The actual link generation and email sending is handled by the server-side API
+    -- This function just validates the target user exists and is an admin action
+    return true;
+  end;
+end;
+$$;
+
 -- Exact-code class join RPC so students cannot browse un-enrolled classes or join codes
 create or replace function public.join_class_by_code(p_join_code text)
 returns jsonb
