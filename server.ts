@@ -1,3 +1,6 @@
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { createClient } from '@supabase/supabase-js';
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -704,6 +707,41 @@ async function checkSupabaseSchemaReady(cfg: PublicSupabaseConfig): Promise<bool
   }
 }
 
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
+const JWT_EXPIRES = '7d';
+
+function generateToken(payload: { sub: string; email: string; role: string }): string {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+}
+
+function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 12);
+}
+
+function verifyPassword(password: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(password, hash);
+}
+
+function generateSecureToken(): string {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+async function sendAuthEmail(to: string, subject: string, message: string): Promise<void> {
+  const mailCfg = readMailServerConfig();
+  if (!mailCfg.configured) return;
+  try {
+    const transporter = createSmtpTransporter(mailCfg);
+    await transporter.sendMail({
+      from: formatSmtpFromHeader(mailCfg.fromName, mailCfg.fromEmail),
+      to,
+      subject,
+      text: message,
+    });
+  } catch {
+    // Non-blocking
+  }
+}
+
 async function bootstrap() {
   const app = express();
   app.disable('x-powered-by');
@@ -778,6 +816,208 @@ async function bootstrap() {
       supabase_host: supabaseHost,
       timestamp: new Date().toISOString(),
     });
+  });
+
+  // --- Custom Auth Routes (no Supabase Auth) ---------------------------------
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const { name, email, password, role } = req.body as { name?: string; email?: string; password?: string; role?: 'student' | 'teacher' };
+      if (!name || !email || !password) {
+        return res.status(400).json({ ok: false, error: 'name, email, password required' });
+      }
+      if (password.length < 8) {
+        return res.status(400).json({ ok: false, error: 'Password must be at least 8 characters' });
+      }
+      const cleanEmail = email.trim().toLowerCase();
+      const cleanName = name.trim();
+      const userRole = role === 'teacher' ? 'teacher' : 'student';
+
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!supabaseUrl || !serviceKey) {
+        return res.status(503).json({ ok: false, error: 'Server not configured for auth' });
+      }
+      const supabaseAdmin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+      const { data: existing } = await supabaseAdmin.from('profiles').select('id').eq('id', cleanEmail).maybeSingle();
+      if (existing) return res.status(409).json({ ok: false, error: 'Account already exists' });
+
+      const passwordHash = await hashPassword(password);
+      const verifyToken = generateSecureToken();
+      const userId = crypto.randomUUID();
+      const now = new Date().toISOString();
+
+      const { error } = await supabaseAdmin.from('profiles').insert({
+        id: userId,
+        name: cleanName,
+        role: userRole,
+        email_verified: false,
+        password_hash: passwordHash,
+        verify_token: verifyToken,
+        verify_token_expires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        created_at: now,
+        updated_at: now,
+      });
+
+      if (error) return res.status(500).json({ ok: false, error: error.message });
+
+      const baseUrl = process.env.VITE_APP_URL || 'https://www.fairtest.tech';
+      const verifyUrl = `${baseUrl}/verify-email?token=${verifyToken}`;
+      await sendAuthEmail(cleanEmail, 'Verify your FairTest account', `Welcome to FairTest!\n\nClick to verify your email:\n${verifyUrl}\n\nExpires in 24 hours.`);
+
+      return res.status(201).json({ ok: true, message: 'Check your email to verify your account', user: { id: userId, email: cleanEmail, name: cleanName, role: userRole, email_verified: false } });
+    } catch (err) {
+      console.error('Register error:', err);
+      return res.status(500).json({ ok: false, error: 'Registration failed' });
+    }
+  });
+
+  app.post('/api/auth/verify-email', async (req, res) => {
+    try {
+      const { token } = req.body as { token?: string };
+      if (!token) return res.status(400).json({ ok: false, error: 'token required' });
+
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!supabaseUrl || !serviceKey) return res.status(503).json({ ok: false, error: 'Server not configured' });
+      const supabaseAdmin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+      const { data: user, error } = await supabaseAdmin
+        .from('profiles')
+        .select('*')
+        .eq('verify_token', token)
+        .gt('verify_token_expires', new Date().toISOString())
+        .maybeSingle();
+
+      if (error || !user) return res.status(400).json({ ok: false, error: 'Invalid or expired verification token' });
+
+      await supabaseAdmin
+        .from('profiles')
+        .update({ email_verified: true, verify_token: null, verify_token_expires: null, updated_at: new Date().toISOString() })
+        .eq('id', user.id);
+
+      return res.json({ ok: true, user: { id: user.id, email: user.email, name: user.name, role: user.role, email_verified: true, face_registered: user.face_registered, created_at: user.created_at }, message: 'Email verified successfully' });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: 'Verification failed' });
+    }
+  });
+
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { email, password } = req.body as { email?: string; password?: string };
+      if (!email || !password) return res.status(400).json({ ok: false, error: 'email and password required' });
+
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!supabaseUrl || !serviceKey) return res.status(503).json({ ok: false, error: 'Server not configured' });
+      const supabaseAdmin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+      const cleanEmail = email.trim().toLowerCase();
+      const { data: user, error } = await supabaseAdmin.from('profiles').select('*').eq('id', cleanEmail).maybeSingle();
+      if (error || !user) return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+
+      const valid = await verifyPassword(password, user.password_hash || '');
+      if (!valid) return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+
+      if (!user.email_verified) return res.status(403).json({ ok: false, error: 'Please verify your email first' });
+
+      const token = generateToken({ sub: user.id, email: user.email, role: user.role });
+      return res.json({ ok: true, user: { id: user.id, email: user.email, name: user.name, role: user.role, email_verified: user.email_verified, face_registered: user.face_registered, created_at: user.created_at }, token });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: 'Login failed' });
+    }
+  });
+
+  app.post('/api/auth/password-reset', async (req, res) => {
+    try {
+      const { email } = req.body as { email?: string };
+      if (!email) return res.status(400).json({ ok: false, error: 'email required' });
+
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!supabaseUrl || !serviceKey) return res.status(503).json({ ok: false, error: 'Server not configured' });
+      const supabaseAdmin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+      const cleanEmail = email.trim().toLowerCase();
+      const { data: user } = await supabaseAdmin.from('profiles').select('id, name').eq('id', cleanEmail).maybeSingle();
+      if (!user) return res.json({ ok: true, message: 'If account exists, reset email sent' });
+
+      const resetToken = generateSecureToken();
+      await supabaseAdmin
+        .from('profiles')
+        .update({ reset_token: resetToken, reset_token_expires: new Date(Date.now() + 60 * 60 * 1000).toISOString(), updated_at: new Date().toISOString() })
+        .eq('id', user.id);
+
+      const baseUrl = process.env.VITE_APP_URL || 'https://www.fairtest.tech';
+      const resetUrl = `${baseUrl}/reset-password?token=${resetToken}`;
+      await sendAuthEmail(cleanEmail, 'Reset your FairTest password', `Hi ${user.name},\n\nClick to reset your password:\n${resetUrl}\n\nExpires in 1 hour.\n\nIf you didn\'t request this, ignore this email.`);
+
+      return res.json({ ok: true, message: 'If account exists, reset email sent' });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: 'Failed to send reset email' });
+    }
+  });
+
+  app.post('/api/auth/password-reset/confirm', async (req, res) => {
+    try {
+      const { token, password } = req.body as { token?: string; password?: string };
+      if (!token || !password) return res.status(400).json({ ok: false, error: 'token and password required' });
+      if (password.length < 8) return res.status(400).json({ ok: false, error: 'Password must be at least 8 characters' });
+
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!supabaseUrl || !serviceKey) return res.status(503).json({ ok: false, error: 'Server not configured' });
+      const supabaseAdmin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+      const { data: user, error } = await supabaseAdmin
+        .from('profiles')
+        .select('*')
+        .eq('reset_token', token)
+        .gt('reset_token_expires', new Date().toISOString())
+        .maybeSingle();
+
+      if (error || !user) return res.status(400).json({ ok: false, error: 'Invalid or expired reset token' });
+
+      const passwordHash = await hashPassword(password);
+      await supabaseAdmin
+        .from('profiles')
+        .update({ password_hash: passwordHash, reset_token: null, reset_token_expires: null, updated_at: new Date().toISOString() })
+        .eq('id', user.id);
+
+      return res.json({ ok: true, message: 'Password reset successful' });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: 'Reset failed' });
+    }
+  });
+
+  app.post('/api/auth/resend-verification', async (req, res) => {
+    try {
+      const { email } = req.body as { email?: string };
+      if (!email) return res.status(400).json({ ok: false, error: 'email required' });
+
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!supabaseUrl || !serviceKey) return res.status(503).json({ ok: false, error: 'Server not configured' });
+      const supabaseAdmin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+      const cleanEmail = email.trim().toLowerCase();
+      const { data: user } = await supabaseAdmin.from('profiles').select('*').eq('id', cleanEmail).eq('email_verified', false).maybeSingle();
+      if (!user) return res.json({ ok: true, message: 'If unverified account exists, verification email sent' });
+
+      const verifyToken = generateSecureToken();
+      await supabaseAdmin
+        .from('profiles')
+        .update({ verify_token: verifyToken, verify_token_expires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() })
+        .eq('id', user.id);
+
+      const baseUrl = process.env.VITE_APP_URL || 'https://www.fairtest.tech';
+      const verifyUrl = `${baseUrl}/verify-email?token=${verifyToken}`;
+      await sendAuthEmail(cleanEmail, 'Verify your FairTest account', `Click to verify:\n${verifyUrl}\n\nExpires in 24 hours.`);
+
+      return res.json({ ok: true, message: 'If unverified account exists, verification email sent' });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: 'Failed to resend' });
+    }
   });
 
   app.get('/api/server/public-status', async (_req, res) => {

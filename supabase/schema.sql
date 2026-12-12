@@ -21,7 +21,14 @@ create table if not exists public.profiles (
   active_session_id text not null default '',
   active_session_at timestamptz,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  -- Custom auth columns
+  email_verified boolean not null default false,
+  password_hash text,
+  verify_token text,
+  verify_token_expires timestamptz,
+  reset_token text,
+  reset_token_expires timestamptz
 );
 
 alter table public.profiles add column if not exists requested_role text not null default 'student';
