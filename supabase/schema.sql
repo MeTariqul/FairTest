@@ -28,7 +28,8 @@ create table if not exists public.profiles (
   verify_token text,
   verify_token_expires timestamptz,
   reset_token text,
-  reset_token_expires timestamptz
+  reset_token_expires timestamptz,
+  email text not null
 );
 
 alter table public.profiles add column if not exists requested_role text not null default 'student';

@@ -842,15 +842,29 @@ async function bootstrap() {
       const { data: existing } = await supabaseAdmin.from('profiles').select('id').eq('id', cleanEmail).maybeSingle();
       if (existing) return res.status(409).json({ ok: false, error: 'Account already exists' });
 
+      // Create user in Supabase Auth first (required for FK constraint on profiles)
+      const { data: authUser, error: authErr } = await supabaseAdmin.auth.admin.createUser({
+        email: cleanEmail,
+        password: password,
+        email_confirm: false, // we'll handle verification via custom flow
+        user_metadata: { full_name: cleanName, requested_role: userRole },
+      });
+
+      if (authErr || !authUser?.user) {
+        console.error('Auth user creation failed:', authErr);
+        return res.status(500).json({ ok: false, error: 'Failed to create user account' });
+      }
+
+      const userId = authUser.user.id;
       const passwordHash = await hashPassword(password);
       const verifyToken = generateSecureToken();
-      const userId = crypto.randomUUID();
       const now = new Date().toISOString();
 
       const { error } = await supabaseAdmin.from('profiles').insert({
         id: userId,
         name: cleanName,
         role: userRole,
+        email: cleanEmail,
         email_verified: false,
         password_hash: passwordHash,
         verify_token: verifyToken,
@@ -859,7 +873,11 @@ async function bootstrap() {
         updated_at: now,
       });
 
-      if (error) return res.status(500).json({ ok: false, error: error.message });
+      if (error) {
+        // Cleanup: delete auth user if profile insert fails
+        await supabaseAdmin.auth.admin.deleteUser(userId);
+        return res.status(500).json({ ok: false, error: error.message });
+      }
 
       const baseUrl = process.env.VITE_APP_URL || 'https://www.fairtest.tech';
       const verifyUrl = `${baseUrl}/verify-email?token=${verifyToken}`;
@@ -913,7 +931,9 @@ async function bootstrap() {
       const supabaseAdmin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
       const cleanEmail = email.trim().toLowerCase();
-      const { data: user, error } = await supabaseAdmin.from('profiles').select('*').eq('id', cleanEmail).maybeSingle();
+      
+      // Find user by email (profiles.id is UUID from auth.users, need to query by email)
+      const { data: user, error } = await supabaseAdmin.from('profiles').select('*').eq('email', cleanEmail).maybeSingle();
       if (error || !user) return res.status(401).json({ ok: false, error: 'Invalid credentials' });
 
       const valid = await verifyPassword(password, user.password_hash || '');
@@ -1001,7 +1021,7 @@ async function bootstrap() {
       const supabaseAdmin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
       const cleanEmail = email.trim().toLowerCase();
-      const { data: user } = await supabaseAdmin.from('profiles').select('*').eq('id', cleanEmail).eq('email_verified', false).maybeSingle();
+      const { data: user } = await supabaseAdmin.from('profiles').select('*').eq('email', cleanEmail).eq('email_verified', false).maybeSingle();
       if (!user) return res.json({ ok: true, message: 'If unverified account exists, verification email sent' });
 
       const verifyToken = generateSecureToken();
