@@ -1395,9 +1395,10 @@ export const api = {
     if (!cleanEmail || !cleanEmail.includes('@')) {
       throw new ApiError(400, 'Enter your email address first to receive a password reset link.');
     }
+    const baseUrl = import.meta.env.VITE_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '');
+    const redirectTo = baseUrl ? `${baseUrl}/reset-password` : undefined;
     const {error} = await sb.auth.resetPasswordForEmail(cleanEmail, {
-      redirectTo:
-        typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined,
+      redirectTo,
     });
     if (error) {
       const classified = classifyAuthMailDeliveryError(error.message);
@@ -1405,6 +1406,39 @@ export const api = {
     }
     return {
       message: `If an account exists for ${cleanEmail}, a password reset link has been requested via Supabase Auth. Open it to set a new password.`,
+    };
+  },
+
+  // Custom password reset using internal SMTP (bypasses Supabase Auth email)
+  requestPasswordResetCustom: async (email: string): Promise<{message: string}> => {
+    const sb = requireSupabase();
+    const cleanEmail = normalizeAuthEmail(email);
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      throw new ApiError(400, 'Enter your email address first to receive a password reset link.');
+    }
+
+    // Call server-side endpoint to generate link and send via internal SMTP
+    const token = await resolveAccessTokenForApi(sb);
+    if (!token) {
+      throw new ApiError(401, 'Authentication required to send password reset email.');
+    }
+
+    const res = await fetch('/api/auth/password-reset', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({email: cleanEmail}),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({message: 'Failed to send reset email'}));
+      throw new ApiError(res.status, err.message || 'Failed to send password reset email');
+    }
+
+    return {
+      message: `If an account exists for ${cleanEmail}, a password reset link has been sent via our internal mail service. Check your inbox (and Spam/Junk folder).`,
     };
   },
 
