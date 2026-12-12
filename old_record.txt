@@ -1,0 +1,35 @@
+def record_audit_log(
+    conn: sqlite3.Connection,
+    actor: sqlite3.Row | None,
+    action: str,
+    target_type: str = "",
+    target_id: int | None = None,
+    detail: str = "",
+) -> None:
+    actor_id = actor["id"] if actor else None
+    actor_name = actor["name"] if actor else "System"
+    actor_role = actor["role"] if actor else "system"
+    detail_clean = detail[:300]
+    created_at = iso_now()
+
+    last_row = conn.execute("SELECT entry_hash FROM audit_logs ORDER BY id DESC LIMIT 1").fetchone()
+    prev_hash = last_row["entry_hash"] if (last_row and last_row["entry_hash"]) else ("0" * 64)
+    entry_hash = compute_audit_hash(
+        prev_hash,
+        actor_id,
+        actor_name,
+        actor_role,
+        action,
+        target_type,
+        target_id,
+        detail_clean,
+        created_at,
+    )
+    conn.execute(
+        """
+        INSERT INTO audit_logs (
+            actor_id, actor_name, actor_role, action, target_type, target_id,
+            detail, prev_hash, entry_hash, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (

@@ -69,6 +69,7 @@ TELEMETRY_CLOCK_SKEW_SECONDS = 60
 SESSION_COOKIE_NAME = "fairtest_session"
 DB_LOCK = threading.Lock()
 RATE_LIMIT_LOCK = threading.Lock()
+AUDIT_LOG_LOCK = threading.Lock()
 RATE_LIMIT_BUCKETS: dict[str, deque[float]] = {}
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -1634,20 +1635,23 @@ def record_audit_log(
     detail_clean = detail[:300]
     created_at = iso_now()
 
-    last_row = conn.execute("SELECT entry_hash FROM audit_logs ORDER BY id DESC LIMIT 1").fetchone()
-    prev_hash = last_row["entry_hash"] if (last_row and last_row["entry_hash"]) else ("0" * 64)
-    entry_hash = compute_audit_hash(
-        prev_hash,
-        actor_id,
-        actor_name,
-        actor_role,
-        action,
-        target_type,
-        target_id,
-        detail_clean,
-        created_at,
-    )
-    conn.execute(
+    with AUDIT_LOG_LOCK:
+        last_row = conn.execute(
+            "SELECT entry_hash FROM audit_logs ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        prev_hash = last_row["entry_hash"] if (last_row and last_row["entry_hash"]) else ("0" * 64)
+        entry_hash = compute_audit_hash(
+            prev_hash,
+            actor_id,
+            actor_name,
+            actor_role,
+            action,
+            target_type,
+            target_id,
+            detail_clean,
+            created_at,
+        )
+        conn.execute(
         """
         INSERT INTO audit_logs (
             actor_id, actor_name, actor_role, action, target_type, target_id,
@@ -5797,6 +5801,21 @@ class ExamAPIHandler(BaseHTTPRequestHandler):
                     target = conn.execute(
                         "SELECT email, face_image_path FROM users WHERE id = ?", (target_id,)
                     ).fetchone()
+                    # Clean up all user data before deleting user
+                    conn.execute("DELETE FROM attempts WHERE user_id = ?", (target_id,))
+                    conn.execute("DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id = ?)", (target_id,))
+                    conn.execute("DELETE FROM violations WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id = ?)", (target_id,))
+                    conn.execute("DELETE FROM snapshots WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id = ?)", (target_id,))
+                    conn.execute("DELETE FROM notifications WHERE user_id = ?", (target_id,))
+                    conn.execute("DELETE FROM exam_consents WHERE user_id = ?", (target_id,))
+                    conn.execute("DELETE FROM class_enrollments WHERE student_id = ?", (target_id,))
+                    conn.execute("DELETE FROM exam_consents WHERE user_id = ?", (target_id,))
+                    conn.execute("DELETE FROM classes WHERE teacher_id = ?", (target_id,))
+                    conn.execute("DELETE FROM exams WHERE created_by = ?", (target_id,))
+                    conn.execute("DELETE FROM question_bank WHERE created_by = ?", (target_id,))
+                    conn.execute("DELETE FROM audit_logs WHERE actor_id = ?", (target_id,))
+                    conn.execute("DELETE FROM profiles WHERE id = ?", (target_id,))
+
                     conn.execute("DELETE FROM users WHERE id = ?", (target_id,))
                     record_audit_log(
                         conn,
@@ -5804,7 +5823,7 @@ class ExamAPIHandler(BaseHTTPRequestHandler):
                         "user_deleted",
                         "user",
                         target_id,
-                        f"Deleted user {target['email'] if target else target_id}",
+                        f"Deleted user {target['email'] if target else target_id} and all associated data",
                     )
                     conn.commit()
                     if target and (target["face_image_path"] or "").strip():
