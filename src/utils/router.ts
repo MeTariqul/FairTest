@@ -22,6 +22,7 @@ export type AppRoute =
   | {kind: 'teacher_mouse_model'}
   | {kind: 'teacher_profile'}
   | {kind: 'admin_users'}
+  | {kind: 'admin_user_profile'; userId: string}
   | {kind: 'admin_classes'}
   | {kind: 'admin_exams'}
   | {kind: 'admin_exam_questions'; examId: string}
@@ -217,6 +218,11 @@ export function parseRoute(pathname: string): AppRoute {
     if (!second || (parts.length === 2 && second === 'users')) {
       return {kind: 'admin_users'};
     }
+    if (parts.length === 3 && second === 'users') {
+      const userId = parseResourceId(third);
+      if (userId !== null) return {kind: 'admin_user_profile', userId};
+    }
+    }
     if (parts.length === 2 && second === 'classes') return {kind: 'admin_classes'};
     if (parts.length === 2 && second === 'exams') return {kind: 'admin_exams'};
     if (parts.length === 4 && second === 'exams' && fourth === 'questions') {
@@ -301,6 +307,8 @@ export function buildRoutePath(route: AppRoute): string {
       return '/teacher/profile';
     case 'admin_users':
       return '/admin/users';
+    case 'admin_user_profile':
+      return `/admin/users/${route.userId}`;
     case 'admin_classes':
       return '/admin/classes';
     case 'admin_exams':
@@ -382,7 +390,8 @@ export function isRouteAllowedForRole(route: AppRoute, role: UserRole): boolean 
     route.kind === 'admin_mouse_model' ||
     route.kind === 'admin_audit' ||
     route.kind === 'admin_server' ||
-    route.kind === 'admin_profile'
+    route.kind === 'admin_profile' ||
+    route.kind === 'admin_user_profile'
   );
 }
 
@@ -454,6 +463,8 @@ export function resolvePageTitle(route: AppRoute): string {
       return 'Server Management — FairTest Admin Console';
     case 'admin_profile':
       return 'Profile & Settings — FairTest Admin Console';
+    case 'admin_user_profile':
+      return 'User Profile — FairTest Admin Console';
     case 'not_found':
       return 'Page Not Found — FairTest';
   }
