@@ -258,3 +258,42 @@ test('home page links out to separate dedicated pages instead of embedding all s
     assert.ok(indexHtml.includes(`href="${href}"`), `index.html should link to ${href}`);
   }
 });
+
+test('vercel.json rewrites cover portal sub-routes and extensionless info routes', () => {
+  const config = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'vercel.json'), 'utf8')) as {
+    rewrites: Array<{source: string; destination: string}>;
+  };
+  const resolve = (pathname: string): string | null => {
+    for (const rule of config.rewrites) {
+      if (rule.source === pathname) return rule.destination;
+      if (rule.source.endsWith('/(.*)')) {
+        const prefix = rule.source.slice(0, -5);
+        if (pathname.startsWith(prefix)) return rule.destination;
+      }
+    }
+    return null;
+  };
+
+  const cases: Array<[string, string]> = [
+    ['/api/health', '/api/$1'],
+    ['/admin', '/pages/portals/admin.html'],
+    ['/admin.html', '/pages/portals/admin.html'],
+    ['/admin/users', '/pages/portals/admin.html'],
+    ['/admin/exams/exam_1/questions', '/pages/portals/admin.html'],
+    ['/teacher/exams', '/pages/portals/teacher.html'],
+    ['/teacher/results/exam_7/analytics', '/pages/portals/teacher.html'],
+    ['/student/exams', '/pages/portals/student.html'],
+    ['/student/classes', '/pages/portals/student.html'],
+    ['/student/attempts/att_42', '/pages/portals/student.html'],
+    ['/login.html', '/pages/auth/login.html'],
+    ['/register.html', '/pages/auth/register.html'],
+    ['/admin-setup.html', '/pages/auth/admin-setup.html'],
+    ['/overview', '/pages/info/overview.html'],
+    ['/help', '/pages/info/help.html'],
+    ['/proctoring-rules', '/pages/info/proctoring-rules.html'],
+    ['/no-such-route', '/pages/system/404.html'],
+  ];
+  for (const [pathname, expected] of cases) {
+    assert.equal(resolve(pathname), expected, `${pathname} should rewrite to ${expected}`);
+  }
+});
