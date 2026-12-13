@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /teacher
+Disallow: /student
+Disallow: /admin-setup
+
+Sitemap: https://fairtest.tech/sitemap.xml

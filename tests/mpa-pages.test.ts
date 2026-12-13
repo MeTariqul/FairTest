@@ -297,3 +297,28 @@ test('vercel.json rewrites cover portal sub-routes and extensionless info routes
     assert.equal(resolve(pathname), expected, `${pathname} should rewrite to ${expected}`);
   }
 });
+
+test('public sitemap.xml is real XML and robots.txt references it', () => {
+  const sitemap = fs.readFileSync(path.join(ROOT_DIR, 'public/sitemap.xml'), 'utf8');
+  assert.ok(sitemap.trimStart().startsWith('<?xml'), 'sitemap.xml must be XML, not an HTML page');
+  for (const loc of [
+    'https://fairtest.tech/',
+    'https://fairtest.tech/overview',
+    'https://fairtest.tech/comparison',
+    'https://fairtest.tech/architecture',
+    'https://fairtest.tech/proctoring-rules',
+    'https://fairtest.tech/privacy',
+    'https://fairtest.tech/system-status',
+    'https://fairtest.tech/help',
+    'https://fairtest.tech/login',
+    'https://fairtest.tech/register',
+  ]) {
+    assert.ok(sitemap.includes(`<loc>${loc}</loc>`), `sitemap.xml should list ${loc}`);
+  }
+
+  const robots = fs.readFileSync(path.join(ROOT_DIR, 'public/robots.txt'), 'utf8');
+  assert.ok(
+    robots.includes('Sitemap: https://fairtest.tech/sitemap.xml'),
+    'robots.txt should reference the sitemap',
+  );
+});
