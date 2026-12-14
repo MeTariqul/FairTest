@@ -322,3 +322,25 @@ test('public sitemap.xml is real XML and robots.txt references it', () => {
     'robots.txt should reference the sitemap',
   );
 });
+
+test('static pages load CSS in parallel (no @import waterfall) and use static font weights', () => {
+  const statics = EXPECTED_HTML_FILES.filter(
+    (rel) => rel === 'index.html' || rel.startsWith('pages/info/') || rel.startsWith('pages/system/'),
+  );
+  for (const rel of statics) {
+    const html = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+    assert.equal(html.includes('/css/pages.css'), false, `${rel} should not use @import-only pages.css`);
+    for (const css of ['/css/tokens.css', '/css/layout.css', '/css/components.css']) {
+      assert.ok(html.includes(`href="${css}"`), `${rel} should link ${css} directly`);
+    }
+  }
+
+  for (const rel of EXPECTED_HTML_FILES) {
+    const html = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+    assert.equal(
+      html.includes('DM+Sans:ital,opsz'),
+      false,
+      `${rel} should request static DM Sans weights, not the full variable+italic axis file`,
+    );
+  }
+});
