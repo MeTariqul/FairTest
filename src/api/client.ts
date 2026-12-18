@@ -1072,15 +1072,16 @@ export const api = {
     password: string;
     forceTakeover?: boolean;
   }): Promise<{token: string; user: User}> => {
-    const sb = requireSupabase();
     const cleanEmail = normalizeAuthEmail(payload.email);
-    const {data, error} = await sb.auth.signInWithPassword({
-      email: cleanEmail,
-      password: payload.password,
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: cleanEmail, password: payload.password}),
     });
-    if (error || !data.session?.user) {
-      const classified = classifyAuthLoginError(error?.message);
-      throw new ApiError(401, classified.message, {
+    const data = await res.json();
+    if (!res.ok) {
+      const classified = classifyAuthLoginError(data.message);
+      throw new ApiError(res.status, classified.message, {
         auth_error_code: classified.code,
         email: cleanEmail,
         show_resend_confirmation: classified.showResendConfirmation,
@@ -1088,26 +1089,17 @@ export const api = {
       });
     }
 
-    const authUser = data.session.user;
-    const token = data.session.access_token;
+    const token = data.token;
     setAuthToken(token);
 
-    let record = await fetchUserRecord(sb, authUser.id);
+    const sb = requireSupabase();
+    let record = await fetchUserRecord(sb, data.user.id);
     if (!record) {
-      const metaName = String(
-        authUser.user_metadata?.full_name ||
-          authUser.user_metadata?.name ||
-          authUser.email?.split('@')[0] ||
-          '',
-      );
-      const requestedRole = normalizeRegistrationRole(
-        authUser.user_metadata?.requested_role as string | undefined,
-      );
       throw new ApiError(404, 'Complete your profile and photo registration to continue.', {
         needs_onboarding: true,
-        default_name: metaName,
-        email: authUser.email || '',
-        requested_role: requestedRole,
+        default_name: data.user.name,
+        email: data.user.email,
+        requested_role: data.user.role,
       });
     }
 
@@ -1118,9 +1110,9 @@ export const api = {
     });
 
     if (record.user.role === 'admin') {
-      consumePendingRegistrationBio(record.user.email || authUser.email || '');
+      consumePendingRegistrationBio(record.user.email || data.user.email || '');
     } else {
-      const pending = consumePendingRegistrationBio(record.user.email || authUser.email || '');
+      const pending = consumePendingRegistrationBio(record.user.email || data.user.email || '');
       const onboardingRole = resolveOnboardingRole({
         currentRole: record.user.role,
         requestedRole: record.user.requested_role,
@@ -1157,9 +1149,9 @@ export const api = {
                   face_descriptor: serializeBiometricProfile(bioProfile),
                   updated_at: new Date().toISOString(),
                 })
-                .eq('user_id', authUser.id);
+                .eq('user_id', data.user.id);
             }
-            const refreshed = await fetchUserRecord(sb, authUser.id);
+            const refreshed = await fetchUserRecord(sb, data.user.id);
             if (refreshed) record = refreshed;
           }
         }
@@ -1168,7 +1160,7 @@ export const api = {
         throw new ApiError(404, 'Complete your profile setup to continue.', {
           needs_onboarding: true,
           default_name: record.user.name,
-          email: record.user.email || authUser.email || '',
+          email: record.user.email || data.user.email || '',
           requested_role: onboardingRole,
         });
       }
@@ -1198,12 +1190,12 @@ export const api = {
         active_session_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       })
-      .eq('id', authUser.id);
+      .eq('id', data.user.id);
     if (updErr) {
       throwSupabaseError(updErr, 'Unable to update active session lock.', 500);
     }
 
-    const updated = await fetchUserRecord(sb, authUser.id);
+    const updated = await fetchUserRecord(sb, data.user.id);
     if (!updated) {
       throw new ApiError(500, 'Unable to load user profile after sign-in.');
     }
@@ -1270,7 +1262,6 @@ export const api = {
     needsEmailConfirmation?: boolean;
     message?: string;
   }> => {
-    const sb = requireSupabase();
     const cleanName = payload.name.trim();
     const cleanEmail = normalizeAuthEmail(payload.email);
     const requestedRole = normalizeRegistrationRole(payload.role);
@@ -1290,47 +1281,32 @@ export const api = {
         'Teacher access requests are currently disabled by an administrator.',
       );
     }
-    const {data, error} = await sb.auth.signUp({
-      email: cleanEmail,
-      password: payload.password,
-      options: {
-        data: {
-          full_name: cleanName.slice(0, 100),
-          requested_role: requestedRole,
-        },
-        emailRedirectTo:
-          typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined,
-      },
+
+    // Use custom server-side endpoint with internal SMTP
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name: cleanName.slice(0, 100),
+        email: cleanEmail,
+        password: payload.password,
+        role: requestedRole,
+      }),
     });
-    if (error) {
-      const classified = classifyAuthMailDeliveryError(error.message);
-      throw new ApiError(400, classified.message);
+    const data = await res.json();
+    if (!res.ok) {
+      throw new ApiError(res.status, data.message || 'Registration failed', data);
     }
-    const outcome = classifySignUpOutcome({
-      hasSession: Boolean(data.session),
-      identitiesCount: Array.isArray(data.user?.identities) ? data.user.identities.length : null,
-    });
-    if (outcome === 'already_exists') {
-      throw new ApiError(
-        409,
-        `An account for ${cleanEmail} already exists (or is awaiting email confirmation). Log in with your existing password, resend the confirmation email, or reset your password.`,
-        {
-          already_exists: true,
-          email: cleanEmail,
-          show_resend_confirmation: true,
-          show_password_reset: true,
-        },
-      );
-    }
-    if (outcome === 'needs_confirmation' || !data.session) {
+
+    if (data.needsEmailConfirmation) {
+      const descriptorCandidates =
+        payload.faceDescriptors && payload.faceDescriptors.length > 0
+          ? payload.faceDescriptors
+          : payload.faceDescriptor;
       const pendingBioProfile =
         requestedRole === 'student'
           ? createInitialBiometricProfile(
-              normalizeDescriptorList(
-                payload.faceDescriptors && payload.faceDescriptors.length > 0
-                  ? payload.faceDescriptors
-                  : payload.faceDescriptor,
-              ),
+              normalizeDescriptorList(descriptorCandidates),
             )
           : null;
       const pendingPhotoUrl =
@@ -1346,46 +1322,39 @@ export const api = {
       });
       return {
         needsEmailConfirmation: true,
-        message: `Account created for ${cleanEmail}. Check your inbox (and Spam/Junk folder) for the Supabase confirmation link, then sign in to finish setup.`,
+        message: data.message || 'Registration successful. Please check your email to confirm your account.',
       };
     }
 
-    const token = data.session.access_token;
-    setAuthToken(token);
-    const onboarded = await api.completeOnboarding({
-      name: cleanName,
-      role: requestedRole,
-      faceBlob: payload.faceBlob ?? null,
-      faceDescriptor: payload.faceDescriptor,
-      faceDescriptors: payload.faceDescriptors,
-    });
+    // Auto-confirmed (should not happen with custom auth, but handle anyway)
+    const token = data.token;
+    if (token) {
+      setAuthToken(token);
+    }
     return {
-      token: onboarded.token,
-      user: onboarded.user,
+      token: data.token,
+      user: data.user,
       needsEmailConfirmation: false,
+      message: data.message,
     };
   },
 
   resendConfirmationEmail: async (email: string): Promise<{message: string}> => {
-    const sb = requireSupabase();
     const cleanEmail = normalizeAuthEmail(email);
     if (!cleanEmail || !cleanEmail.includes('@')) {
       throw new ApiError(400, 'Enter your email address first to resend confirmation.');
     }
-    const {error} = await sb.auth.resend({
-      type: 'signup',
-      email: cleanEmail,
-      options: {
-        emailRedirectTo:
-          typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined,
-      },
+    const res = await fetch('/api/auth/resend-verification', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: cleanEmail}),
     });
-    if (error) {
-      const classified = classifyAuthMailDeliveryError(error.message);
-      throw new ApiError(400, classified.message);
+    const data = await res.json();
+    if (!res.ok) {
+      throw new ApiError(res.status, data.message || 'Failed to resend confirmation email');
     }
     return {
-      message: `Confirmation request sent to ${cleanEmail} via Supabase Auth. Check your inbox and Spam/Junk folder, then open the link before signing in.`,
+      message: data.message || `Confirmation request sent to ${cleanEmail}. Check your inbox and Spam/Junk folder, then open the link before signing in.`,
     };
   },
 

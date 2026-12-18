@@ -21,6 +21,7 @@ create index if not exists admin_invitations_invited_by_idx on public.admin_invi
 alter table public.admin_invitations enable row level security;
 
 -- Only admins can view invitations
+DROP POLICY IF EXISTS "admins_can_view_invitations" ON public.admin_invitations;
 create policy "admins_can_view_invitations" on public.admin_invitations
   for select using (
     exists (
@@ -29,6 +30,7 @@ create policy "admins_can_view_invitations" on public.admin_invitations
   );
 
 -- Only admins can create invitations
+DROP POLICY IF EXISTS "admins_can_create_invitations" ON public.admin_invitations;
 create policy "admins_can_create_invitations" on public.admin_invitations
   for insert with check (
     exists (
@@ -37,6 +39,7 @@ create policy "admins_can_create_invitations" on public.admin_invitations
   );
 
 -- Only admins can update invitations
+DROP POLICY IF EXISTS "admins_can_update_invitations" ON public.admin_invitations;
 create policy "admins_can_update_invitations" on public.admin_invitations
   for update using (
     exists (
@@ -45,6 +48,7 @@ create policy "admins_can_update_invitations" on public.admin_invitations
   );
 
 -- Public can read invitation by token (for accepting)
+DROP POLICY IF EXISTS "public_can_read_invitation_by_token" ON public.admin_invitations;
 create policy "public_can_read_invitation_by_token" on public.admin_invitations
   for select using (
     token = current_setting('request.jwt.claims', true)::jsonb->>'invite_token'

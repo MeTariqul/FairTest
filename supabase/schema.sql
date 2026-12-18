@@ -74,8 +74,8 @@ create table if not exists public.classes (
   section text not null default '',
   description text not null default '',
   join_code text not null unique,
-  teacher_id uuid references public.profiles(id) on delete set null,
-  teacher_name text not null default 'Instructor',
+  owner_id uuid references public.profiles(id) on delete set null,
+  owner_name text not null default 'Instructor',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -83,8 +83,8 @@ create table if not exists public.classes (
 alter table public.classes add column if not exists subject text not null default 'General';
 alter table public.classes add column if not exists section text not null default '';
 alter table public.classes add column if not exists description text not null default '';
-alter table public.classes add column if not exists teacher_id uuid references public.profiles(id) on delete set null;
-alter table public.classes add column if not exists teacher_name text not null default 'Instructor';
+alter table public.classes add column if not exists owner_id uuid references public.profiles(id) on delete set null;
+alter table public.classes add column if not exists owner_name text not null default 'Instructor';
 
 create table if not exists public.class_enrollments (
   id text primary key,
@@ -92,24 +92,24 @@ create table if not exists public.class_enrollments (
   class_name text not null default '',
   subject text not null default 'General',
   section text not null default '',
-  teacher_name text not null default 'Instructor',
+  owner_name text not null default 'Instructor',
   join_code text not null default '',
-  student_uid uuid not null references public.profiles(id) on delete cascade,
-  student_name text not null default '',
-  student_department text not null default '',
+  member_uid uuid not null references public.profiles(id) on delete cascade,
+  member_name text not null default '',
+  member_department text not null default '',
   enrolled_by uuid,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (class_id, student_uid)
+  unique (class_id, member_uid)
 );
 
 alter table public.class_enrollments add column if not exists class_name text not null default '';
 alter table public.class_enrollments add column if not exists subject text not null default 'General';
 alter table public.class_enrollments add column if not exists section text not null default '';
-alter table public.class_enrollments add column if not exists teacher_name text not null default 'Instructor';
+alter table public.class_enrollments add column if not exists owner_name text not null default 'Instructor';
 alter table public.class_enrollments add column if not exists join_code text not null default '';
-alter table public.class_enrollments add column if not exists student_name text not null default '';
-alter table public.class_enrollments add column if not exists student_department text not null default '';
+alter table public.class_enrollments add column if not exists member_name text not null default '';
+alter table public.class_enrollments add column if not exists member_department text not null default '';
 alter table public.class_enrollments add column if not exists enrolled_by uuid;
 
 create table if not exists public.question_bank (
@@ -228,7 +228,7 @@ create table if not exists public.attempts (
   exam_title text not null default '',
   enrolled_class_id text not null default '',
   user_id uuid not null references public.profiles(id) on delete cascade,
-  student_name text not null default '',
+  member_name text not null default '',
   student_email text not null default '',
   student_face_registered boolean not null default false,
   student_face_data text not null default '',
@@ -441,7 +441,7 @@ begin
   end if;
 end $$;
 
-create index if not exists idx_enrollments_student on public.class_enrollments(student_uid);
+create index if not exists idx_enrollments_member on public.class_enrollments(member_uid);
 create index if not exists idx_enrollments_class on public.class_enrollments(class_id);
 create index if not exists idx_exam_questions_exam on public.exam_questions(exam_id);
 create index if not exists idx_exam_keys_exam on public.exam_answer_keys(exam_id);
@@ -499,7 +499,7 @@ as $$
       public.is_instructor()
       and exists (
         select 1 from public.classes c
-        where c.id = p_class_id and c.teacher_id = auth.uid()
+        where c.id = p_class_id and c.owner_id = auth.uid()
       )
     )
   );
@@ -545,25 +545,18 @@ as $$
   );
 $$;
 
-create or replace function public.teaches_student(p_student_uid uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select auth.uid() is not null and (
-    public.is_admin()
-    or (
-      public.is_instructor()
-      and exists (
-        select 1
-        from public.class_enrollments ce
-        join public.classes c on c.id = ce.class_id
-        where ce.student_uid = p_student_uid and c.teacher_id = auth.uid()
-      )
-    )
-  );
+create or replace function public.get_class_members(p_class_id text)
+returns table (
+    member_uid uuid,
+    member_name text,
+    member_department text,
+    enrolled_at timestamptz
+) language sql security definer set search_path = public as $$
+    select ce.member_uid, ce.member_name, ce.member_department, ce.created_at
+    from public.class_enrollments ce
+    join public.classes c on c.id = ce.class_id
+    where ce.class_id = p_class_id
+      and c.owner_id = auth.uid();
 $$;
 
 -- Prevent non-admin users from altering roles, prevent self-demotion, and protect the last admin
@@ -1263,12 +1256,12 @@ begin
     v_already := true;
   else
     insert into public.class_enrollments (
-      id, class_id, class_name, subject, section, teacher_name, join_code,
-      student_uid, student_name, student_department, enrolled_by
+      id, class_id, class_name, subject, section, owner_name, join_code,
+      member_uid, member_name, member_department, enrolled_by
     )
     values (
       v_enr_id, v_class.id, v_class.name, v_class.subject, v_class.section,
-      v_class.teacher_name, v_class.join_code, v_uid, v_profile.name,
+      v_class.owner_name, v_class.join_code, v_uid, v_profile.name,
       v_profile.department, v_uid
     );
   end if;
@@ -1282,8 +1275,8 @@ begin
       'section', v_class.section,
       'description', v_class.description,
       'join_code', v_class.join_code,
-      'teacher_id', v_class.teacher_id,
-      'teacher_name', v_class.teacher_name,
+      'owner_id', v_class.owner_id,
+      'owner_name', v_class.owner_name,
       'created_at', v_class.created_at
     )
   );
@@ -1339,12 +1332,12 @@ begin
     v_already := true;
   else
     insert into public.class_enrollments (
-      id, class_id, class_name, subject, section, teacher_name, join_code,
-      student_uid, student_name, student_department, enrolled_by
+      id, class_id, class_name, subject, section, owner_name, join_code,
+      member_uid, member_name, member_department, enrolled_by
     )
     values (
       v_enr_id, v_class.id, v_class.name, v_class.subject, v_class.section,
-      v_class.teacher_name, v_class.join_code, v_uid, v_profile.name,
+      v_class.owner_name, v_class.join_code, v_uid, v_profile.name,
       v_profile.department, v_uid
     );
   end if;
@@ -1368,8 +1361,8 @@ begin
       'section', v_class.section,
       'description', v_class.description,
       'join_code', v_class.join_code,
-      'teacher_id', v_class.teacher_id,
-      'teacher_name', v_class.teacher_name,
+      'owner_id', v_class.owner_id,
+      'owner_name', v_class.owner_name,
       'created_at', v_class.created_at
     )
   );
@@ -1450,7 +1443,7 @@ create policy "private_info_delete" on public.user_private_info
   for delete to authenticated
   using (public.is_admin());
 
--- classes: teachers manage ONLY their own classes
+-- classes: owners manage ONLY their own classes
 drop policy if exists "classes_select" on public.classes;
 create policy "classes_select" on public.classes
   for select to authenticated
@@ -1458,7 +1451,7 @@ create policy "classes_select" on public.classes
     public.owns_class(id)
     or exists (
       select 1 from public.class_enrollments ce
-      where ce.class_id = id and ce.student_uid = auth.uid()
+      where ce.class_id = id and ce.member_uid = auth.uid()
     )
   );
 
@@ -1467,7 +1460,7 @@ create policy "classes_insert" on public.classes
   for insert to authenticated
   with check (
     public.is_admin()
-    or (public.is_instructor() and teacher_id = auth.uid())
+    or (public.is_instructor() and owner_id = auth.uid())
   );
 
 drop policy if exists "classes_update" on public.classes;
@@ -1481,11 +1474,11 @@ create policy "classes_delete" on public.classes
   for delete to authenticated
   using (public.owns_class(id));
 
--- class_enrollments: teachers manage enrollments ONLY in classes they own
+-- class_enrollments: owners manage enrollments ONLY in classes they own
 drop policy if exists "enrollments_select" on public.class_enrollments;
 create policy "enrollments_select" on public.class_enrollments
   for select to authenticated
-  using (student_uid = auth.uid() or public.owns_class(class_id));
+  using (member_uid = auth.uid() or public.owns_class(class_id));
 
 drop policy if exists "enrollments_insert" on public.class_enrollments;
 create policy "enrollments_insert" on public.class_enrollments
@@ -1495,7 +1488,7 @@ create policy "enrollments_insert" on public.class_enrollments
 drop policy if exists "enrollments_delete" on public.class_enrollments;
 create policy "enrollments_delete" on public.class_enrollments
   for delete to authenticated
-  using (student_uid = auth.uid() or public.owns_class(class_id));
+  using (member_uid = auth.uid() or public.owns_class(class_id));
 
 -- question_bank: teachers access ONLY their own bank items; admins see all
 drop policy if exists "question_bank_instructors" on public.question_bank;
@@ -1504,7 +1497,7 @@ create policy "question_bank_instructors" on public.question_bank
   using (public.is_admin() or (public.is_instructor() and created_by = auth.uid()))
   with check (public.is_admin() or (public.is_instructor() and created_by = auth.uid()));
 
--- exams: teachers manage ONLY exams they created; enrolled students see assigned exams
+-- exams: owners manage ONLY exams they created; enrolled participants see assigned exams
 drop policy if exists "exams_select" on public.exams;
 create policy "exams_select" on public.exams
   for select to authenticated
@@ -1512,7 +1505,7 @@ create policy "exams_select" on public.exams
     public.owns_exam(id)
     or exists (
       select 1 from public.class_enrollments ce
-      where ce.student_uid = auth.uid()
+      where ce.member_uid = auth.uid()
         and (assigned_class_ids ? ce.class_id)
     )
     or exists (
@@ -1970,7 +1963,7 @@ begin
 
   select ce.class_id into v_enrolled_class_id
   from public.class_enrollments ce
-  where ce.student_uid = v_uid
+  where ce.member_uid = v_uid
     and (v_exam.assigned_class_ids ? ce.class_id)
   limit 1;
 
@@ -2482,17 +2475,17 @@ begin
 
   v_enr_id := v_cls.id || '_' || v_stu.id::text;
   insert into public.class_enrollments (
-    id, class_id, class_name, subject, section, teacher_name, join_code,
-    student_uid, student_name, student_department, enrolled_by
+    id, class_id, class_name, subject, section, owner_name, join_code,
+    member_uid, member_name, member_department, enrolled_by
   )
   values (
-    v_enr_id, v_cls.id, v_cls.name, v_cls.subject, v_cls.section, v_cls.teacher_name,
+    v_enr_id, v_cls.id, v_cls.name, v_cls.subject, v_cls.section, v_cls.owner_name,
     v_cls.join_code, v_stu.id, v_stu.name, v_stu.department, v_uid
   )
-  on conflict (class_id, student_uid) do nothing;
+  on conflict (class_id, member_uid) do nothing;
 
   get diagnostics v_inserted = row_count;
-  return jsonb_build_object('ok', true, 'added', v_inserted > 0, 'student_uid', v_stu.id);
+  return jsonb_build_object('ok', true, 'added', v_inserted > 0, 'member_uid', v_stu.id);
 end;
 $$;
 
@@ -2526,8 +2519,8 @@ begin
       select lower(trim(u.email)) as email, u.user_id
       from public.class_enrollments ce
       join public.classes c on c.id = ce.class_id
-      join public.user_private_info u on u.user_id = ce.student_uid
-      where c.teacher_id = v_uid
+      join public.user_private_info u on u.user_id = ce.member_uid
+      where c.owner_id = v_uid
         and trim(coalesce(u.email, '')) <> ''
       union
       select lower(trim(a.student_email)) as email, a.user_id
@@ -2598,15 +2591,15 @@ begin
       select * from public.classes where id in ('CLS-OS301', 'CLS-DB204', 'CLS-ALG310')
     loop
       insert into public.class_enrollments (
-        id, class_id, class_name, subject, section, teacher_name, join_code,
-        student_uid, student_name, student_department, enrolled_by
+        id, class_id, class_name, subject, section, owner_name, join_code,
+        member_uid, member_name, member_department, enrolled_by
       )
       values (
         v_cls.id || '_' || v_student.id::text,
-        v_cls.id, v_cls.name, v_cls.subject, v_cls.section, v_cls.teacher_name, v_cls.join_code,
+        v_cls.id, v_cls.name, v_cls.subject, v_cls.section, v_cls.owner_name, v_cls.join_code,
         v_student.id, v_student.name, v_student.department, v_uid
       )
-      on conflict (class_id, student_uid) do nothing;
+      on conflict (class_id, member_uid) do nothing;
 
       if found then
         v_enr_count := v_enr_count + 1;
